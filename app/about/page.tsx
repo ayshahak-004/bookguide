@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
-import { TopBar } from "@/components/TopBar";
+import { Header } from "@/components/Header";
 
 export default function AboutPage() {
   const { t } = useLanguage();
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6">
-      <TopBar />
+      <Header />
 
       <Link href="/" className="w-fit text-sm font-medium text-navy/70 hover:text-navy">
         {t("backLabel")}

@@ -2,11 +2,7 @@
 
 import Image from "next/image";
 import { useLanguage } from "@/lib/i18n";
-import { STORE_NAMES, STORE_HOMEPAGES, STORE_LOGOS, STORE_LOGO_IS_WHITE } from "@/lib/stores";
-import { LanguageToggle } from "./LanguageToggle";
-import { MyListLink } from "./MyListLink";
-import { NavLink } from "./NavLink";
-import { ThemeToggle } from "./ThemeToggle";
+import { STORE_NAMES, STORE_HOMEPAGES, STORE_LOGOS, STORE_LOGO_FILTER } from "@/lib/stores";
 import type { StoreId } from "@/lib/types";
 
 const STORE_ORDER: StoreId[] = ["thawaqa", "unibook", "phenuq", "rawazin"];
@@ -21,17 +17,6 @@ export function HomeHeader({ lastUpdated }: { lastUpdated: Date }) {
 
   return (
     <div className="flex flex-col items-center gap-4 pt-4 text-center">
-      <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-4">
-          <NavLink href="/stores">{t("storesPageTitle")}</NavLink>
-          <MyListLink />
-        </div>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <LanguageToggle />
-        </div>
-      </div>
-
       <div>
         <h1 className="text-4xl font-extrabold text-navy">دليل الكتب</h1>
         <p className="mt-1 text-xl font-semibold text-navy/70">Book Guide</p>
@@ -61,15 +46,18 @@ export function ParticipatingStores() {
             className="flex flex-col items-center gap-1.5"
           >
             {/* Fixed white, not themed: mix-blend-multiply needs a light
-                backdrop to read the logo, regardless of light/dark mode. */}
-            <div className="rounded-lg bg-white p-1.5">
+                backdrop to read the logo, regardless of light/dark mode. A
+                fixed-size tile with `fill` + object-contain keeps all four
+                logos the same size and centered despite very different
+                source aspect ratios (Thawaqa and Unibook are wide, Phenuq
+                and Rawazin are closer to square). */}
+            <div className="relative h-16 w-24 overflow-hidden rounded-lg bg-white p-2">
               <Image
                 src={STORE_LOGOS[store]}
                 alt={STORE_NAMES[store][lang]}
-                width={56}
-                height={48}
+                fill
                 unoptimized
-                className={`h-12 w-auto object-contain mix-blend-multiply ${STORE_LOGO_IS_WHITE[store] ? "invert" : ""}`}
+                className={`object-contain mix-blend-multiply ${STORE_LOGO_FILTER[store]}`}
               />
             </div>
           </a>

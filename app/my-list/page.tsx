@@ -9,7 +9,7 @@ import { useLanguage } from "@/lib/i18n";
 import { REGIONS, loadSavedRegion, saveRegion } from "@/lib/regions";
 import { RegionSelect } from "@/components/RegionSelect";
 import { BookCard } from "@/components/BookCard";
-import { TopBar } from "@/components/TopBar";
+import { Header } from "@/components/Header";
 import { BestBuyPlan } from "@/components/BestBuyPlan";
 import { computeBuyPlans } from "@/lib/bestPlan";
 import type { Book } from "@/lib/group";
@@ -39,7 +39,7 @@ export default function MyListPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6">
-      <TopBar />
+      <Header />
 
       <Link href="/" className="w-fit text-sm font-medium text-navy/70 hover:text-navy">
         {t("backLabel")}

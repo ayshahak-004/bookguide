@@ -11,9 +11,9 @@ import {
   STORE_CITIES,
   STORE_HOMEPAGES,
   STORE_LOGOS,
-  STORE_LOGO_IS_WHITE,
+  STORE_LOGO_FILTER,
 } from "@/lib/stores";
-import { TopBar } from "@/components/TopBar";
+import { Header } from "@/components/Header";
 import type { StoreId } from "@/lib/types";
 
 const STORE_ORDER: StoreId[] = ["thawaqa", "unibook", "phenuq", "rawazin"];
@@ -32,7 +32,7 @@ export default function StoresPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6">
-      <TopBar />
+      <Header />
 
       <Link href="/" className="w-fit text-sm font-medium text-navy/70 hover:text-navy">
         {t("backLabel")}
@@ -47,16 +47,13 @@ export default function StoresPage() {
             <section key={store} className="flex gap-4 rounded-2xl bg-surface p-4 shadow-sm">
               {/* Fixed white, not themed: mix-blend-multiply needs a light
                   backdrop to read the logo, regardless of light/dark mode. */}
-              <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-white">
+              <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-white p-2">
                 <Image
                   src={STORE_LOGOS[store]}
                   alt={STORE_NAMES[store][lang]}
-                  width={48}
-                  height={48}
+                  fill
                   unoptimized
-                  className={`h-10 w-auto object-contain mix-blend-multiply ${
-                    STORE_LOGO_IS_WHITE[store] ? "invert" : ""
-                  }`}
+                  className={`object-contain mix-blend-multiply ${STORE_LOGO_FILTER[store]}`}
                 />
               </div>
 

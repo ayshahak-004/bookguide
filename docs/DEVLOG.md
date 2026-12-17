@@ -3,6 +3,76 @@
 Dated entries for notable problems hit while building this project, their
 cause, the fix, and how the fix was checked.
 
+## 2026-12-17 (made every feature reachable from the home page + fixed the store logos)
+
+### Navigation: every page now shares one header, plus a "What you can do" row
+
+Every page before this had its own header: `TopBar` on most pages, a
+separate, sparser nav row baked into `HomeHeader` just for the home
+page's pre-search view - so Recommend, About, My List and the
+theme/language toggles were inconsistent across pages, and nothing
+pointed a first-time visitor at Recommend, My List, or the home-page
+sections at all.
+**Fix:** replaced `TopBar` with one `components/Header.tsx`, rendered
+unconditionally at the top of every page (home included, in both its
+pre-search and post-search states). It lists Home, Recommend, Stores,
+About and My List (with its existing count badge) plus the theme and
+language toggles, all in one row from the `sm` breakpoint up; below
+`sm` all of it collapses behind a hamburger button that opens the same
+links as a stacked panel. `HomeHeader` (home page component) now holds
+only the big hero title/subtitle/last-updated text - its old nav row
+was deleted since `Header` covers that globally.
+Added `components/WhatYouCanDo.tsx`, a grid of 7 icon feature-cards on
+the home page (search, Recommend, My List's buy plan, and the three
+home sections plus Stores), each linking straight to that feature.
+New: `app/section/[type]/page.tsx` - a "See all" destination for the
+Price dropped / Back in stock / Under 3 OMR / Popular in Oman sections,
+reusing `computeHomeSections()` with a much higher limit than the home
+page's carousel cap so it lists every match, not just the preview row.
+`BookTile` (used by the home sections, "You may also like", and now
+the section pages) and `RecommendResultCard` gained a `WishlistButton`
+overlay on the cover, so the heart now appears on every book card in
+the app, not just `BookCard` - that was the one place it existed
+before.
+
+### Store logos: self-hosted, and Unibook's was actually just a dead link
+
+**Unibook's logo was broken** (showing the alt-text/broken-image icon)
+because its hotlinked URL (`media.zid.store/.../e5c0cf34-....png`) now
+404s - the file simply isn't there anymore on Zid's side. Re-fetching
+Unibook's current homepage found the same logo at a new path on the
+same store (`.../f6ab8e79-....png`), confirming it's a stale URL, not a
+genuinely different asset. Downloading and inspecting it also showed
+it is a normal full-colour logo on an opaque white background, not
+white-on-transparent artwork as it first appeared - that impression
+came from the broken-image placeholder itself, not the real file.
+**Fix, for all four stores:** download each logo once into
+`public/logos/` and serve it locally (`lib/stores.ts`'s `STORE_LOGOS`
+now points at local paths) instead of hotlinking the stores' own
+servers, so a store changing or deleting a file can't break this site
+again. Thawaqa's logo (confirmed still light-grey-on-transparent, and
+genuinely too faint against a white tile) gets a `brightness-0` CSS
+filter to render solid black; Unibook, Phenuq and Rawazin need no
+filter now that they're not hotlinked and not actually white. Replaced
+the old `STORE_LOGO_IS_WHITE` boolean map with a `STORE_LOGO_FILTER`
+map of per-store filter classes for this. Both logo-rendering spots
+(the home page's "Participating Bookstores" row and the `/stores` page)
+now use a fixed-size tile with `next/image fill` + `object-contain`,
+so all four are the same size and centered regardless of each source
+file's own aspect ratio (Thawaqa and Unibook are wide, Phenuq and
+Rawazin are closer to square).
+
+**Verified:** `npm run build`/`npm run lint` pass. In the browser (light
+and dark mode, Arabic RTL and English LTR): `Header` renders
+identically on every page; all four logos show clearly on their tile
+in both themes; a heart toggled on a "See all" page card, a Recommend
+result card, and the My List nav badge all stay in sync; no console
+errors. The mobile hamburger behavior was verified by code review
+(the same `hidden sm:flex` / `sm:hidden` Tailwind pattern already
+proven elsewhere in this project) rather than a live narrow-viewport
+screenshot - this session's browser-automation tooling could not be
+resized below its current width to capture one directly.
+
 ## 2026-12-17 (added Recommend a book + You may also like)
 
 ### New: /recommend page and a "You may also like" section on book pages

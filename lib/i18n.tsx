@@ -128,6 +128,13 @@ const dict = {
     en: "Try a higher budget or \"any\" genre.",
   },
   relatedBooksTitle: { ar: "قد يعجبك أيضاً", en: "You may also like" },
+  homeNavLabel: { ar: "الرئيسية", en: "Home" },
+  menuLabel: { ar: "القائمة", en: "Menu" },
+  seeAllLabel: { ar: "عرض الكل", en: "See all" },
+  whatYouCanDoTitle: { ar: "ماذا يمكنك أن تفعل", en: "What you can do" },
+  featureSearchTitle: { ar: "ابحث وقارن الأسعار", en: "Search & compare prices" },
+  featureStoresTitle: { ar: "مكتباتنا", en: "Our bookstores" },
+  sectionNotFoundTitle: { ar: "لا توجد نتائج", en: "No results" },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

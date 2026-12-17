@@ -10,10 +10,11 @@ import { SearchBar } from "@/components/SearchBar";
 import { RegionSelect } from "@/components/RegionSelect";
 import { FiltersBar } from "@/components/FiltersBar";
 import { BookCard } from "@/components/BookCard";
-import { TopBar } from "@/components/TopBar";
+import { Header } from "@/components/Header";
 import { HomeHeader, ParticipatingStores } from "@/components/Hero";
 import { NotFoundState } from "@/components/NotFoundState";
 import { HomeSections } from "@/components/HomeSections";
+import { WhatYouCanDo } from "@/components/WhatYouCanDo";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -54,12 +55,14 @@ export default function Home() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6">
-      {hasQuery ? <TopBar /> : <HomeHeader lastUpdated={lastUpdated} />}
+      <Header />
+      {!hasQuery && <HomeHeader lastUpdated={lastUpdated} />}
 
       <SearchBar value={query} onChange={setQuery} />
 
       {!hasQuery && (
         <>
+          <WhatYouCanDo />
           <ParticipatingStores />
           <HomeSections />
         </>

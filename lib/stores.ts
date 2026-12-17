@@ -16,14 +16,17 @@ export const STORE_COLORS: Record<StoreId, string> = {
   rawazin: "#b98f3a",
 };
 
-// Unibook's logo artwork is white-on-transparent (no colored version
-// exists anywhere on their site) - rendered plain it's invisible against a
-// light page background, so it needs a CSS color-invert to read as dark.
-export const STORE_LOGO_IS_WHITE: Record<StoreId, boolean> = {
-  thawaqa: false,
-  unibook: true,
-  phenuq: false,
-  rawazin: false,
+// Per-logo CSS filter classes, to even out contrast and visual weight across
+// four very different source assets so all four read clearly on the white
+// logo tile in both light and dark mode. Thawaqa's mark is light grey on a
+// transparent background - fine on their own dark site header, but too
+// faint against this app's white tile - so it's forced to solid black
+// (brightness-0). The other three are already dark/colored enough as-is.
+export const STORE_LOGO_FILTER: Record<StoreId, string> = {
+  thawaqa: "brightness-0",
+  unibook: "",
+  phenuq: "",
+  rawazin: "",
 };
 
 // Each store's own published commercial address (footer / contact section
@@ -43,19 +46,19 @@ export const STORE_HOMEPAGES: Record<StoreId, string> = {
   rawazin: "https://rawazin.om",
 };
 
-// Each store's own logo, taken directly from its site rather than through
-// an image proxy, so the original transparency (where it exists) survives -
-// a proxied/resized copy can bake in an opaque white canvas even when the
-// source has none. Shopify theme asset for Thawaqa; Zid's Organization
+// Self-hosted copies of each store's logo, in public/logos/ - downloaded
+// once rather than hotlinked, so a store changing or removing the file on
+// its own server can't break our site (this is exactly what happened to the
+// old hotlinked Unibook URL: it started 404ing and showed a broken-image
+// icon in its place). Shopify theme asset for Thawaqa; Zid's Organization
 // JSON-LD asset for the other three.
 export const STORE_LOGOS: Record<StoreId, string> = {
-  thawaqa: "https://thawaqa.com/cdn/shop/files/thawaqa-logo-1000_1000x.png",
-  unibook: "https://media.zid.store/a2625368-bc4b-4cc0-baaf-f5a6fcfa3c06/e5c0cf34-f949-47a7-92f0-365567091843.png",
-  phenuq: "https://media.zid.store/df2319cf-9a03-4afe-a8b8-ac567eccd35d/f9ad7b1c-3585-4a36-becf-c2dbc4019b0e.png",
+  thawaqa: "/logos/thawaqa.png",
+  unibook: "/logos/unibook.png",
+  phenuq: "/logos/phenuq.png",
   // Rawazin's only hosted copy is a flat JPEG with a baked-in white square
   // (JPEG has no alpha channel, so no transparent version can exist) -
   // mix-blend-mode: multiply (applied in the component) drops white pixels
   // out against the page background, same as if it were transparent.
-  rawazin:
-    "https://media.zid.store/d2badddb-b623-4e8a-aa65-2094fc64d6c6/678d46e0-125f-4dbb-ae7c-b157de63c3f5-200x.jpeg",
+  rawazin: "/logos/rawazin.jpeg",
 };

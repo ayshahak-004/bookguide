@@ -11,12 +11,12 @@ export interface BookWithListing {
 
 const MAX_PER_SECTION = 12;
 
-function firstMatchPerBook(predicate: (listing: Listing) => boolean): BookWithListing[] {
+function firstMatchPerBook(predicate: (listing: Listing) => boolean, limit: number): BookWithListing[] {
   const out: BookWithListing[] = [];
   for (const book of allBooks) {
     const listing = book.listings.find(predicate);
     if (listing) out.push({ book, listing });
-    if (out.length >= MAX_PER_SECTION) break;
+    if (out.length >= limit) break;
   }
   return out;
 }
@@ -38,18 +38,22 @@ function matchDemoTitles(titles: string[]): BookWithListing[] {
   return matched;
 }
 
-export function computeHomeSections() {
+// `limit` is raised past the home page's carousel cap (MAX_PER_SECTION) by
+// the "See all" pages in app/section/[type], which list every match rather
+// than just a preview row.
+export function computeHomeSections(limit: number = MAX_PER_SECTION) {
   const priceDropped = firstMatchPerBook(
-    (l) => l.in_stock && l.prev_price_omr !== undefined && l.prev_price_omr > l.price_omr
+    (l) => l.in_stock && l.prev_price_omr !== undefined && l.prev_price_omr > l.price_omr,
+    limit
   );
 
-  const backInStock = firstMatchPerBook((l) => l.in_stock && l.prev_in_stock === false);
+  const backInStock = firstMatchPerBook((l) => l.in_stock && l.prev_in_stock === false, limit);
 
   const under3Omr: BookWithListing[] = [];
   for (const book of allBooks) {
     const listing = cheapestInStock(book);
     if (listing && listing.price_omr < 3) under3Omr.push({ book, listing });
-    if (under3Omr.length >= MAX_PER_SECTION) break;
+    if (under3Omr.length >= limit) break;
   }
 
   return {
