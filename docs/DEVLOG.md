@@ -112,6 +112,25 @@ browser, confirmed badges/results still render, clicked through to
 (price, stock, delivery, total, Buy links) renders identically to the
 search-results card.
 
+### Home page sections
+
+Added `lib/homeSections.ts` (computes "Price dropped", "Back in stock" and
+"Under 3 OMR" from the `prev_price_omr`/`prev_in_stock`/`price_omr` fields
+already on each listing - no catalog re-scrape needed) and `lib/demoTitles.ts`
+(the 42 demo titles, split into an Arabic/English list for a "Popular in
+Oman" section with language tabs). Reused `tokenize`/`scoreMatch` from
+`scripts/lib/match-title.ts` as-is (not modified) to match demo titles
+against grouped books, the same matching approach `trim-thawaqa.ts` already
+uses. New `components/HomeSections.tsx` + `components/BookTile.tsx` render
+these as horizontally-scrollable rows on the home screen, below the
+participating-stores logos, only when there's no active search query.
+**Verified:** `npm run build`/`npm run lint` pass. In a real browser:
+confirmed all four sections render with real data (6/18/43 matching
+listings respectively), old price shows struck through next to the new
+price in "Price dropped", the Arabic/English tab switch swaps the
+"Popular in Oman" row correctly, and a search for "1984" still returns
+results (15) exactly as before.
+
 ## 2026-11-11
 
 ### Node.js was not installed

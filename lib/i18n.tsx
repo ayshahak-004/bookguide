@@ -46,6 +46,12 @@ const dict = {
   lastUpdatedLabel: { ar: "آخر تحديث للبيانات", en: "Data last updated" },
   backLabel: { ar: "رجوع", en: "Back" },
   bookNotFoundTitle: { ar: "لم يتم العثور على هذا الكتاب", en: "Book not found" },
+  priceDroppedSection: { ar: "انخفض سعره", en: "Price dropped" },
+  backInStockSection: { ar: "عاد للتوفر", en: "Back in stock" },
+  under3OmrSection: { ar: "أقل من 3 ر.ع", en: "Under 3 OMR" },
+  popularInOmanSection: { ar: "الأكثر رواجاً في عُمان", en: "Popular in Oman" },
+  tabArabicBooks: { ar: "عربي", en: "Arabic" },
+  tabEnglishBooks: { ar: "إنجليزي", en: "English" },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

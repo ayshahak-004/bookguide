@@ -13,6 +13,7 @@ import { BookCard } from "@/components/BookCard";
 import { TopBar } from "@/components/TopBar";
 import { HomeHeader, ParticipatingStores } from "@/components/Hero";
 import { NotFoundState } from "@/components/NotFoundState";
+import { HomeSections } from "@/components/HomeSections";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -57,7 +58,12 @@ export default function Home() {
 
       <SearchBar value={query} onChange={setQuery} />
 
-      {!hasQuery && <ParticipatingStores />}
+      {!hasQuery && (
+        <>
+          <ParticipatingStores />
+          <HomeSections />
+        </>
+      )}
 
       {hasQuery && (
         <div className="flex flex-col gap-4 rounded-2xl bg-white/60 p-4">
