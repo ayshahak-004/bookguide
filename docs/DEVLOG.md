@@ -3,6 +3,50 @@
 Dated entries for notable problems hit while building this project, their
 cause, the fix, and how the fix was checked.
 
+## 2026-12-17 (added Recommend a book + You may also like)
+
+### New: /recommend page and a "You may also like" section on book pages
+
+**Genre categorization - the main design decision:** neither store's
+scraper captures any category/collection data today (checked
+`data/catalog.json` - no listing has anything like a `product_type` or
+collection field; Shopify's `/products.json` does expose `product_type`
+and `tags`, Zid's scraped JSON-LD doesn't expose a category at all), so
+there was nothing to prefer over keyword rules for the existing 460
+listings. `lib/categories.ts` runs simple Arabic/English keyword lists
+against each book's (normalized) title and author, in a fixed priority
+order (oman, religion, children, history, selfDevelopment, fiction),
+and leaves a book uncategorized rather than guessing if nothing
+matches - it still shows up under "any genre" search, just not under a
+specific one. The function is written so a future `category_hint` field
+on `Listing` (if a scraper is ever updated to capture one) would be
+checked first with no other change needed - see the comment at the top
+of the file for the reasoning spelled out in full.
+**New files:** `lib/categories.ts` (`categorize()`, `detectLanguage()`,
+stock/price helpers), `lib/related.ts` (`getRelatedBooks()` - same
+author or same category, in stock first then cheapest, capped at 6),
+`app/recommend/page.tsx`, `components/RecommendResultCard.tsx`,
+`components/RelatedBooks.tsx`. Nothing in `lib/rows.ts`, `lib/search.ts`
+or `lib/delivery.ts` was touched - the recommend page's price/total and
+the home page's search/comparison/badges both call the same
+`buildRows`/`sortRows`/`computeBadges` as before.
+**Caught during testing:** the religion keyword list originally
+included the bare word "صوفي" (Sufi), which also happens to be how the
+name "Sophie" is written in Arabic - it was matching "عالم صوفي"
+(the Arabic edition of *Sophie's World*) as a religious book. Narrowed
+to "التصوف"/"تصوف" (unambiguously "Sufism" as a noun) and re-verified
+the false match was gone.
+**Verified:** `npm run build`/`npm run lint` pass. In the browser:
+genre filter narrows results correctly (all 302 books down to 3 for
+"Religion", all genuinely religious titles after the Sophie fix);
+"Surprise me" highlights one random match with a coral ring and
+disables itself at zero results; an unreasonably low max price shows
+the "no matching books" message with the loosen-filters hint; a
+religion-genre book's detail page shows 5 related books; language
+switch, dark mode and RTL all render correctly on both new surfaces;
+confirmed via a normal title search afterward that the existing
+search/comparison/"Cheapest total" badge behavior is unchanged.
+
 ## 2026-12-17 (removed the Scan ISBN feature)
 
 ### Removed the barcode scanner entirely after three straight fixes didn't hold

@@ -9,6 +9,7 @@ import { useLanguage } from "@/lib/i18n";
 import { REGIONS, loadSavedRegion, saveRegion } from "@/lib/regions";
 import { RegionSelect } from "@/components/RegionSelect";
 import { BookCard } from "@/components/BookCard";
+import { RelatedBooks } from "@/components/RelatedBooks";
 import { ShareButtons } from "@/components/ShareButtons";
 import { TopBar } from "@/components/TopBar";
 
@@ -57,6 +58,8 @@ export default function BookDetailPage() {
           <ShareButtons title={book.title} />
 
           <BookCard book={book} rows={rows} badges={badges} linkToDetail={false} />
+
+          <RelatedBooks book={book} />
         </div>
       )}
     </div>

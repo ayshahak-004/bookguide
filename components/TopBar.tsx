@@ -12,6 +12,9 @@ export function TopBar() {
     <header className="flex items-center justify-between rounded-2xl bg-navy-deep px-5 py-4 text-white shadow-sm">
       <span className="text-lg font-bold">دليل الكتب</span>
       <div className="flex items-center gap-4">
+        <NavLink href="/recommend" variant="dark">
+          {t("recommendNavLabel")}
+        </NavLink>
         <NavLink href="/stores" variant="dark">
           {t("storesPageTitle")}
         </NavLink>
