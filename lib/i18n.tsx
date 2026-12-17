@@ -80,6 +80,35 @@ const dict = {
   shareOnWhatsappLabel: { ar: "مشاركة عبر واتساب", en: "Share on WhatsApp" },
   copyLinkLabel: { ar: "نسخ الرابط", en: "Copy link" },
   linkCopiedLabel: { ar: "تم نسخ الرابط", en: "Link copied" },
+  aboutPageTitle: { ar: "عن الموقع وكيف يعمل", en: "About & how it works" },
+  aboutIntroTitle: { ar: "ما هو دليل الكتب؟", en: "What is BookGuide?" },
+  aboutIntroBody: {
+    ar: "دليل الكتب يجمع أسعار وتوفر الكتب من أربع مكتبات عُمانية في مكان واحد، حتى تتمكن من مقارنة السعر الإجمالي (السعر + التوصيل) قبل الشراء.",
+    en: "BookGuide pulls together prices and availability from four Omani bookstores in one place, so you can compare the total cost (price + delivery) before you buy.",
+  },
+  howItWorksTitle: { ar: "كيف يعمل", en: "How it works" },
+  howItWorksStep1: {
+    ar: "ابحث بعنوان الكتاب أو اسم المؤلف أو رقم ISBN، بالعربية أو الإنجليزية.",
+    en: "Search by title, author, or ISBN, in Arabic or English.",
+  },
+  howItWorksStep2: {
+    ar: "اختر محافظتك لحساب رسوم التوصيل الصحيحة لكل متجر.",
+    en: "Pick your governorate so delivery fees are calculated correctly for each store.",
+  },
+  howItWorksStep3: {
+    ar: "قارن السعر والتوفر والتكلفة الإجمالية لكل متجر، واختر الأنسب لك.",
+    en: "Compare price, stock, and total cost across stores, and pick what works best for you.",
+  },
+  aboutLimitationsTitle: { ar: "حدود هذا الموقع", en: "Limitations of this site" },
+  aboutLimitationsBody: {
+    ar: "هذا مشروع جامعي صغير، وليس نظامًا تجاريًا كاملاً. نغطي عينة من كتب كل متجر فقط، وليس كامل الكتالوج، لذا قد لا يظهر كل كتاب تبحث عنه. رسوم التوصيل مبسّطة أيضًا، وقد لا تعكس كل حالة استثنائية.",
+    en: "This is a small university project, not a full commercial system. We cover a sample of each store's books, not their entire catalog, so a search may not always find what you're looking for. Delivery fees are also simplified and may not cover every edge case.",
+  },
+  aboutLinkLabel: { ar: "عن الموقع", en: "About" },
+  footerDisclaimer: {
+    ar: "الأسعار والتوفر تقريبية وقد تتغير. يُرجى التأكد من السعر والتوفر على موقع المتجر قبل الشراء.",
+    en: "Prices and stock are approximate and may change. Please confirm on the store's own site before buying.",
+  },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

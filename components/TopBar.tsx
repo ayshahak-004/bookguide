@@ -14,6 +14,9 @@ export function TopBar() {
         <NavLink href="/stores" variant="dark">
           {t("storesPageTitle")}
         </NavLink>
+        <NavLink href="/about" variant="dark">
+          {t("aboutLinkLabel")}
+        </NavLink>
         <MyListLink variant="dark" />
         <LanguageToggle variant="dark" />
       </div>

@@ -260,6 +260,23 @@ testing-harness limitation, not an app bug; the code already degrades
 safely (try/catch) if the browser denies or can't resolve that
 permission. Re-confirmed ordinary text search still works afterward.
 
+### About page and footer
+
+Added `app/about/page.tsx` ("What is BookGuide?", "How it works" in 3
+steps, and "Limitations of this site" - a user-friendly rewording of
+CLAUDE.md's "Known issues": sparse per-store sampling and simplified
+delivery fees, without developer jargon). Added `components/Footer.tsx`
+(an About link, the catalog's last-updated date, and a disclaimer that
+prices/stock are approximate and to confirm on the store's own site)
+and mounted it once in `app/layout.tsx` so it appears on every page.
+Linked `/about` from `TopBar` alongside the existing Stores/My List
+links.
+**Verified:** `npm run build`/`npm run lint` pass (new static `/about`
+route). In the browser: the About page and footer render correctly in
+both Arabic (RTL) and English; the footer's last-updated date matches
+the catalog; no hydration errors on a fresh load. Re-confirmed search
+still works from the home page.
+
 ## 2026-11-11
 
 ### Node.js was not installed
