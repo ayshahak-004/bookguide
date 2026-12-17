@@ -3,6 +3,34 @@
 Dated entries for notable problems hit while building this project, their
 cause, the fix, and how the fix was checked.
 
+## 2026-12-17 (bug report from production)
+
+### Scan ISBN: camera opened but never actually scanned the barcode
+
+**Problem (reported by the user on the live site):** tapping the barcode
+button correctly opens the camera, but it never detects a barcode held
+up to it, no matter how long it's pointed at one.
+**Cause:** `components/ScanIsbnButton.tsx` used a square `qrbox: 220`
+scan region - a sensible default for QR codes, which are square, but
+EAN-13/EAN-8 (ISBN barcodes) are wide and short. At a normal holding
+distance a square box crops the left/right edges of the barcode out of
+the scan region, so almost no frame ever contains a complete, decodable
+barcode.
+**Fix:** changed the scan box to a wide rectangle matching a 1D
+barcode's own proportions (`{ width: 280, height: 140 }` instead of a
+single square number), and additionally set
+`useBarCodeDetectorIfSupported: true` on the scanner, which lets
+Chrome/Edge use their native `BarcodeDetector` API when available -
+substantially more reliable at reading 1D barcodes than the pure-JS
+fallback `html5-qrcode` otherwise uses.
+**Verified:** `npm run build`/`npm run lint` pass. In the browser:
+re-confirmed the modal still opens, closes, and reopens without
+crashing (the earlier `stop()` fix still holds) and the manual-entry
+fallback is unaffected. This sandboxed browser has no physical camera
+or printed barcode to point it at, so the actual scan-detection
+improvement itself could not be exercised here - that needs confirming
+on a real device after deploy.
+
 ## 2026-12-17 (features branch merged and deployed to production)
 
 ### Merged the 9-feature branch to master and deployed to production

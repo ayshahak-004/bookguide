@@ -24,6 +24,9 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
       if (cancelled) return;
       const scanner = new Html5Qrcode(READER_ELEMENT_ID, {
         formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8],
+        // Lets Chrome/Edge use their native BarcodeDetector when available,
+        // which reads 1D barcodes far more reliably than the JS fallback.
+        useBarCodeDetectorIfSupported: true,
         verbose: false,
       });
       scannerRef.current = scanner;
@@ -31,7 +34,11 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
       scanner
         .start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: 220 },
+          // EAN-13/EAN-8 are wide and short, not square like a QR code - a
+          // square scan box crops the sides off the barcode at normal
+          // holding distance, so frames almost never decode. A wide box
+          // matching the barcode's own proportions fixes that.
+          { fps: 10, qrbox: { width: 280, height: 140 } },
           (decodedText) => {
             onScan(decodedText);
             setOpen(false);
