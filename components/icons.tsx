@@ -80,6 +80,44 @@ export function BarcodeIcon({ className }: { className?: string }) {
   );
 }
 
+export function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.3 8.4c.2-.5.5-.5.7-.5h.5c.2 0 .4 0 .6.4.2.5.6 1.5.7 1.6.1.1.1.3 0 .5-.1.2-.2.3-.4.5-.2.2-.4.4-.2.7.2.4.9 1.4 2 2.3 1.3 1.1 2 1.2 2.3 1.4.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1.2.1 1.6.8 1.9.9.3.1.5.2.5.3.1.2.1.8-.2 1.5-.3.7-1.5 1.4-2.1 1.4-.6.1-1.2.1-3.8-1.6-2.2-1.4-3.6-3.5-3.7-3.7-.1-.1-.9-1.2-.9-2.4 0-1.1.6-1.7.8-2Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function CopyLinkIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M10.5 13.5a4 4 0 0 0 5.6.3l2-2a4 4 0 0 0-5.6-5.6l-1.2 1.1"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M13.5 10.5a4 4 0 0 0-5.6-.3l-2 2a4 4 0 0 0 5.6 5.6l1.1-1.1"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function StoreTile({
   label,
   color,

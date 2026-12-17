@@ -77,6 +77,9 @@ const dict = {
   byRegionFeeDescription: { ar: "يختلف حسب المحافظة", en: "Varies by governorate" },
   freeOverDescription: { ar: "توصيل مجاني فوق", en: "Free shipping over" },
   visitStoreLabel: { ar: "زيارة المتجر", en: "Visit store" },
+  shareOnWhatsappLabel: { ar: "مشاركة عبر واتساب", en: "Share on WhatsApp" },
+  copyLinkLabel: { ar: "نسخ الرابط", en: "Copy link" },
+  linkCopiedLabel: { ar: "تم نسخ الرابط", en: "Link copied" },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

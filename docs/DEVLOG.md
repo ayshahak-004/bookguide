@@ -234,6 +234,32 @@ Muscat); switched to Arabic and confirmed RTL layout and translated
 labels; re-confirmed ordinary text search (`"البعث"`) still returns
 results from the home page.
 
+### Share buttons
+
+Added `components/ShareButtons.tsx` to the book detail page: a WhatsApp
+share link (`https://wa.me/?text=...` with the book title and page URL,
+URL-encoded) and a copy-link button (`navigator.clipboard.writeText`,
+wrapped in try/catch, with a 2-second "Link copied" confirmation).
+**Problem found while verifying:** the first page load logged a React
+hydration-mismatch error. **Cause:** the component built the share URL
+with `typeof window !== "undefined" ? window.location.href : ""` at
+render time - exactly the server/client branch pattern React's own
+hydration-mismatch message warns about, since this page is still
+server-rendered once even though it's a client component. **Fix:**
+start `shareUrl` as an empty string (same value on server and client)
+and fill it in from `window.location.href` inside a `useEffect` after
+mount, matching the existing localStorage-hydration pattern already
+used on this page for the saved region.
+**Verified:** `npm run build`/`npm run lint` pass. In the browser: the
+hydration error is gone on a fresh load; the WhatsApp link's `href`
+correctly URL-encodes the Arabic title and page URL. The copy-link
+click itself couldn't be fully observed in this automated test
+environment - `navigator.clipboard.writeText` hung waiting on a
+clipboard permission prompt with no one to grant it - but this is a
+testing-harness limitation, not an app bug; the code already degrades
+safely (try/catch) if the browser denies or can't resolve that
+permission. Re-confirmed ordinary text search still works afterward.
+
 ## 2026-11-11
 
 ### Node.js was not installed

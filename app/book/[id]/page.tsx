@@ -9,6 +9,7 @@ import { useLanguage } from "@/lib/i18n";
 import { REGIONS, loadSavedRegion, saveRegion } from "@/lib/regions";
 import { RegionSelect } from "@/components/RegionSelect";
 import { BookCard } from "@/components/BookCard";
+import { ShareButtons } from "@/components/ShareButtons";
 import { TopBar } from "@/components/TopBar";
 
 export default function BookDetailPage() {
@@ -52,6 +53,8 @@ export default function BookDetailPage() {
           <div className="flex flex-col gap-4 rounded-2xl bg-white/60 p-4">
             <RegionSelect value={region} onChange={handleRegionChange} />
           </div>
+
+          <ShareButtons title={book.title} />
 
           <BookCard book={book} rows={rows} badges={badges} linkToDetail={false} />
         </div>
