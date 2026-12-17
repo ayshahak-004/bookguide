@@ -17,23 +17,23 @@ export default function AboutPage() {
 
       <h1 className="text-xl font-bold text-navy">{t("aboutPageTitle")}</h1>
 
-      <section className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+      <section className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
         <h2 className="font-bold text-navy">{t("aboutIntroTitle")}</h2>
-        <p className="text-sm text-neutral-600">{t("aboutIntroBody")}</p>
+        <p className="text-sm text-ink-muted">{t("aboutIntroBody")}</p>
       </section>
 
-      <section className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+      <section className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
         <h2 className="font-bold text-navy">{t("howItWorksTitle")}</h2>
-        <ol className="flex flex-col gap-2 text-sm text-neutral-600">
+        <ol className="flex flex-col gap-2 text-sm text-ink-muted">
           <li>1. {t("howItWorksStep1")}</li>
           <li>2. {t("howItWorksStep2")}</li>
           <li>3. {t("howItWorksStep3")}</li>
         </ol>
       </section>
 
-      <section className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+      <section className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
         <h2 className="font-bold text-navy">{t("aboutLimitationsTitle")}</h2>
-        <p className="text-sm text-neutral-600">{t("aboutLimitationsBody")}</p>
+        <p className="text-sm text-ink-muted">{t("aboutLimitationsBody")}</p>
       </section>
     </div>
   );

@@ -19,7 +19,7 @@ export function SearchBar({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={t("searchPlaceholder")}
-        className="w-full rounded-full border-2 border-navy/15 bg-white py-3.5 ps-12 pe-5 text-base shadow-sm placeholder:text-neutral-400 focus:border-navy focus:outline-none"
+        className="w-full rounded-full border-2 border-navy/15 bg-surface py-3.5 ps-12 pe-5 text-base shadow-sm placeholder:text-ink-muted focus:border-navy focus:outline-none"
       />
     </div>
   );

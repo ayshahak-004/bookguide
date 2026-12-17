@@ -6,6 +6,7 @@ import { STORE_NAMES, STORE_HOMEPAGES, STORE_LOGOS, STORE_LOGO_IS_WHITE } from "
 import { LanguageToggle } from "./LanguageToggle";
 import { MyListLink } from "./MyListLink";
 import { NavLink } from "./NavLink";
+import { ThemeToggle } from "./ThemeToggle";
 import type { StoreId } from "@/lib/types";
 
 const STORE_ORDER: StoreId[] = ["thawaqa", "unibook", "phenuq", "rawazin"];
@@ -25,7 +26,10 @@ export function HomeHeader({ lastUpdated }: { lastUpdated: Date }) {
           <NavLink href="/stores">{t("storesPageTitle")}</NavLink>
           <MyListLink />
         </div>
-        <LanguageToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageToggle />
+        </div>
       </div>
 
       <div>
@@ -33,8 +37,8 @@ export function HomeHeader({ lastUpdated }: { lastUpdated: Date }) {
         <p className="mt-1 text-xl font-semibold text-navy/70">Book Guide</p>
       </div>
 
-      <p className="text-sm text-neutral-600">{t("appSubtitle")}</p>
-      <p className="text-xs text-neutral-400">
+      <p className="text-sm text-ink-muted">{t("appSubtitle")}</p>
+      <p className="text-xs text-ink-muted">
         {t("lastUpdatedLabel")}: {formattedDate}
       </p>
     </div>
@@ -56,14 +60,18 @@ export function ParticipatingStores() {
             rel="noopener noreferrer"
             className="flex flex-col items-center gap-1.5"
           >
-            <Image
-              src={STORE_LOGOS[store]}
-              alt={STORE_NAMES[store][lang]}
-              width={56}
-              height={48}
-              unoptimized
-              className={`h-12 w-auto object-contain mix-blend-multiply ${STORE_LOGO_IS_WHITE[store] ? "invert" : ""}`}
-            />
+            {/* Fixed white, not themed: mix-blend-multiply needs a light
+                backdrop to read the logo, regardless of light/dark mode. */}
+            <div className="rounded-lg bg-white p-1.5">
+              <Image
+                src={STORE_LOGOS[store]}
+                alt={STORE_NAMES[store][lang]}
+                width={56}
+                height={48}
+                unoptimized
+                className={`h-12 w-auto object-contain mix-blend-multiply ${STORE_LOGO_IS_WHITE[store] ? "invert" : ""}`}
+              />
+            </div>
           </a>
         ))}
       </div>

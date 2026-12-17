@@ -44,8 +44,10 @@ export default function StoresPage() {
         {STORE_ORDER.map((store) => {
           const info = delivery[store];
           return (
-            <section key={store} className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm">
-              <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-cream">
+            <section key={store} className="flex gap-4 rounded-2xl bg-surface p-4 shadow-sm">
+              {/* Fixed white, not themed: mix-blend-multiply needs a light
+                  backdrop to read the logo, regardless of light/dark mode. */}
+              <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-white">
                 <Image
                   src={STORE_LOGOS[store]}
                   alt={STORE_NAMES[store][lang]}
@@ -60,15 +62,15 @@ export default function StoresPage() {
 
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <h2 className="font-bold text-navy">{STORE_NAMES[store][lang]}</h2>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-ink-muted">
                   {t("cityLabel")}: {STORE_CITIES[store][lang]}
                 </p>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-ink-muted">
                   {bookCounts[store]} {t("booksInSampleLabel")}
                 </p>
 
                 {info && (
-                  <div className="mt-1 flex flex-col gap-0.5 text-sm text-neutral-600">
+                  <div className="mt-1 flex flex-col gap-0.5 text-sm text-ink-muted">
                     <p>
                       {info.fee_type === "flat"
                         ? `${t("flatFeeDescription")}: ${
@@ -92,7 +94,7 @@ export default function StoresPage() {
                   href={STORE_HOMEPAGES[store]}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 w-fit rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-light"
+                  className="mt-2 w-fit rounded-full bg-navy-deep px-4 py-2 text-sm font-semibold text-white hover:bg-navy-light"
                 >
                   {t("visitStoreLabel")}
                 </a>

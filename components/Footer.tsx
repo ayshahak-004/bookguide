@@ -13,7 +13,7 @@ export function Footer() {
   });
 
   return (
-    <footer className="mt-auto flex flex-col items-center gap-2 px-4 py-6 text-center text-xs text-neutral-400">
+    <footer className="mt-auto flex flex-col items-center gap-2 px-4 py-6 text-center text-xs text-ink-muted">
       <Link href="/about" className="font-semibold text-navy/60 hover:text-navy">
         {t("aboutLinkLabel")}
       </Link>

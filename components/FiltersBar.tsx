@@ -30,7 +30,7 @@ export function FiltersBar({
           value={budget}
           onChange={(e) => onBudgetChange(e.target.value)}
           placeholder={t("budgetPlaceholder")}
-          className="w-full min-w-[8rem] rounded-xl border-2 border-navy/15 bg-white px-3 py-2.5 text-navy placeholder:text-neutral-400 focus:border-navy focus:outline-none"
+          className="w-full min-w-[8rem] rounded-xl border-2 border-navy/15 bg-surface px-3 py-2.5 text-navy placeholder:text-ink-muted focus:border-navy focus:outline-none"
         />
       </label>
 

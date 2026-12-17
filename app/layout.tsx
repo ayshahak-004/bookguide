@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { LanguageProvider } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 
@@ -28,11 +29,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-cream text-neutral-900">
-        <LanguageProvider>
-          {children}
-          <Footer />
-        </LanguageProvider>
+      <body className="min-h-full flex flex-col bg-cream text-navy">
+        <ThemeProvider>
+          <LanguageProvider>
+            {children}
+            <Footer />
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

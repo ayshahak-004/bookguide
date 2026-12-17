@@ -24,7 +24,7 @@ export function BookCard({
   const href = bookHref(book);
 
   return (
-    <section className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm">
+    <section className="flex gap-4 rounded-2xl bg-surface p-4 shadow-sm">
       {book.image_url && (
         <div className="relative aspect-[2/3] w-20 flex-shrink-0 self-start overflow-hidden rounded-lg bg-cream sm:w-28">
           {linkToDetail ? (
@@ -48,7 +48,7 @@ export function BookCard({
           )}
           <WishlistButton bookKey={book.key} />
         </div>
-        {book.author && <p className="text-sm text-neutral-600">{book.author}</p>}
+        {book.author && <p className="text-sm text-ink-muted">{book.author}</p>}
         {extraTags.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1.5">
             {extraTags.map((tag) => (

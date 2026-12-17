@@ -51,7 +51,7 @@ export default function MyListPage() {
         <p className="py-10 text-center text-navy/70">{t("myListEmpty")}</p>
       ) : (
         <>
-          <div className="flex flex-col gap-4 rounded-2xl bg-white/60 p-4">
+          <div className="flex flex-col gap-4 rounded-2xl bg-surface/60 p-4">
             <RegionSelect value={region} onChange={handleRegionChange} />
           </div>
 

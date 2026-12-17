@@ -70,7 +70,7 @@ export default function Home() {
       )}
 
       {hasQuery && (
-        <div className="flex flex-col gap-4 rounded-2xl bg-white/60 p-4">
+        <div className="flex flex-col gap-4 rounded-2xl bg-surface/60 p-4">
           <RegionSelect value={region} onChange={handleRegionChange} />
           <FiltersBar
             inStockOnly={inStockOnly}

@@ -1,9 +1,15 @@
 @import "tailwindcss";
 
+/* "inline" here only because these two values are themselves var()
+   references (injected by next/font) that Tailwind must resolve directly -
+   it has nothing to do with the color tokens below, which need to stay as
+   runtime CSS variables (not inlined) so .dark can override them. */
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
 
+@theme {
   --color-cream: #faf3e2;
   --color-cream-dark: #f1e7cf;
   --color-navy: #1e2a4a;
@@ -11,4 +17,20 @@
   --color-coral: #e2654f;
   --color-gold: #e0b85f;
   --color-gold-dark: #b98f3a;
+
+  /* Theme-aware tokens: --color-navy is "ink" and inverts with dark mode,
+     so --color-navy-deep exists for chrome (headers, solid buttons, badges
+     on a fixed-color background) that must stay dark navy in both themes. */
+  --color-navy-deep: #1e2a4a;
+  --color-surface: #ffffff;
+  --color-ink-muted: #71717a;
+}
+
+.dark {
+  --color-cream: #161b2e;
+  --color-cream-dark: #202a44;
+  --color-navy: #f1e7cf;
+  --color-navy-light: #d8cdb3;
+  --color-surface: #212a42;
+  --color-ink-muted: #9aa0b4;
 }

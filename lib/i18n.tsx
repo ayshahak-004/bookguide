@@ -105,6 +105,8 @@ const dict = {
     en: "This is a small university project, not a full commercial system. We cover a sample of each store's books, not their entire catalog, so a search may not always find what you're looking for. Delivery fees are also simplified and may not cover every edge case.",
   },
   aboutLinkLabel: { ar: "عن الموقع", en: "About" },
+  switchToDarkModeLabel: { ar: "الوضع الداكن", en: "Dark mode" },
+  switchToLightModeLabel: { ar: "الوضع الفاتح", en: "Light mode" },
   footerDisclaimer: {
     ar: "الأسعار والتوفر تقريبية وقد تتغير. يُرجى التأكد من السعر والتوفر على موقع المتجر قبل الشراء.",
     en: "Prices and stock are approximate and may change. Please confirm on the store's own site before buying.",

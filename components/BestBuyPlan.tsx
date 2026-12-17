@@ -14,7 +14,7 @@ export function BestBuyPlan({ result }: { result: BuyPlanResult }) {
   const isSplit = best.stores.length > 1;
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm">
+    <section className="flex flex-col gap-4 rounded-2xl bg-surface p-4 shadow-sm">
       <h2 className="text-lg font-bold text-navy">{t("bestWayToBuyTitle")}</h2>
       <p className="text-sm font-semibold text-navy/70">
         {isSplit ? t("planSplitLabel") : t("planSingleStoreLabel")}
@@ -24,7 +24,7 @@ export function BestBuyPlan({ result }: { result: BuyPlanResult }) {
         {best.stores.map((storePlan) => (
           <div key={storePlan.store} className="rounded-xl border border-navy/10 p-3">
             <p className="font-semibold text-navy">{STORE_NAMES[storePlan.store][lang]}</p>
-            <ul className="mt-1 space-y-0.5 text-sm text-neutral-600">
+            <ul className="mt-1 space-y-0.5 text-sm text-ink-muted">
               {storePlan.items.map(({ book, listing }) => (
                 <li key={book.key} className="flex justify-between gap-2">
                   <span className="truncate">{book.title}</span>
@@ -32,7 +32,7 @@ export function BestBuyPlan({ result }: { result: BuyPlanResult }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-2 flex justify-between text-sm text-neutral-600">
+            <div className="mt-2 flex justify-between text-sm text-ink-muted">
               <span>{t("deliveryFeeLabel")}</span>
               <span>
                 {storePlan.free_shipping
@@ -61,7 +61,7 @@ export function BestBuyPlan({ result }: { result: BuyPlanResult }) {
       )}
 
       {unavailable.length > 0 && (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-ink-muted">
           {t("unavailableNote")} {unavailable.map((b) => b.title).join("، ")}
         </p>
       )}

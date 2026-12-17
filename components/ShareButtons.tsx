@@ -35,7 +35,7 @@ export function ShareButtons({ title }: { title: string }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t("shareOnWhatsappLabel")}
-        className="flex items-center gap-1.5 rounded-full border-2 border-navy/15 bg-white px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy"
+        className="flex items-center gap-1.5 rounded-full border-2 border-navy/15 bg-surface px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy"
       >
         <WhatsAppIcon className="h-4 w-4" />
         {t("shareOnWhatsappLabel")}
@@ -43,7 +43,7 @@ export function ShareButtons({ title }: { title: string }) {
       <button
         type="button"
         onClick={handleCopy}
-        className="flex items-center gap-1.5 rounded-full border-2 border-navy/15 bg-white px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy"
+        className="flex items-center gap-1.5 rounded-full border-2 border-navy/15 bg-surface px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy"
       >
         <CopyLinkIcon className="h-4 w-4" />
         {copied ? t("linkCopiedLabel") : t("copyLinkLabel")}

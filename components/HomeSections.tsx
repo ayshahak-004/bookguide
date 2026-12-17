@@ -50,12 +50,12 @@ export function HomeSections() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-navy">{t("popularInOmanSection")}</h3>
-            <div className="flex gap-1 rounded-full border border-navy/15 bg-white p-1 text-xs">
+            <div className="flex gap-1 rounded-full border border-navy/15 bg-surface p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setPopularTab("ar")}
                 className={`rounded-full px-2.5 py-1 font-medium transition-colors ${
-                  popularTab === "ar" ? "bg-navy text-white" : "text-navy/60"
+                  popularTab === "ar" ? "bg-navy-deep text-white" : "text-navy/60"
                 }`}
               >
                 {t("tabArabicBooks")}
@@ -64,7 +64,7 @@ export function HomeSections() {
                 type="button"
                 onClick={() => setPopularTab("en")}
                 className={`rounded-full px-2.5 py-1 font-medium transition-colors ${
-                  popularTab === "en" ? "bg-navy text-white" : "text-navy/60"
+                  popularTab === "en" ? "bg-navy-deep text-white" : "text-navy/60"
                 }`}
               >
                 {t("tabEnglishBooks")}

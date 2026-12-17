@@ -86,14 +86,14 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
           setOpen(true);
         }}
         aria-label={t("scanIsbnLabel")}
-        className="flex h-[52px] w-[52px] flex-shrink-0 items-center justify-center rounded-full border-2 border-navy/15 bg-white text-navy shadow-sm hover:border-navy"
+        className="flex h-[52px] w-[52px] flex-shrink-0 items-center justify-center rounded-full border-2 border-navy/15 bg-surface text-navy shadow-sm hover:border-navy"
       >
         <BarcodeIcon className="h-5 w-5" />
       </button>
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-5">
+          <div className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-surface p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-navy">{t("scanIsbnLabel")}</h2>
               <button type="button" onClick={() => setOpen(false)} className="text-navy/60 hover:text-navy">
@@ -117,7 +117,7 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
                 />
                 <button
                   type="submit"
-                  className="rounded-xl bg-navy px-4 py-2 font-semibold text-white hover:bg-navy-light"
+                  className="rounded-xl bg-navy-deep px-4 py-2 font-semibold text-white hover:bg-navy-light"
                 >
                   {t("scanIsbnManualSubmit")}
                 </button>

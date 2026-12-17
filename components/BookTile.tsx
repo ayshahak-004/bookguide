@@ -28,9 +28,9 @@ export function BookTile({
       </div>
       <p className="line-clamp-2 text-xs font-semibold text-navy">{book.title}</p>
       {listing && (
-        <p className="text-xs text-neutral-600">
+        <p className="text-xs text-ink-muted">
           {oldPrice !== undefined && (
-            <span className="me-1 text-neutral-400 line-through">{formatOmr(oldPrice, lang)}</span>
+            <span className="me-1 text-ink-muted line-through">{formatOmr(oldPrice, lang)}</span>
           )}
           {formatOmr(listing.price_omr, lang)}
         </p>

@@ -277,6 +277,56 @@ both Arabic (RTL) and English; the footer's last-updated date matches
 the catalog; no hydration errors on a fresh load. Re-confirmed search
 still works from the home page.
 
+### Dark mode toggle
+
+Added a dark mode toggle that fits the existing cream/navy palette, with
+no changes to scraper, search, total-cost, or badge logic.
+Added `lib/theme.tsx` (`ThemeProvider`/`useTheme()`, mirroring
+`lib/i18n.tsx`'s own localStorage-persisted provider pattern exactly),
+`components/ThemeToggle.tsx` (sun/moon icon button, light/dark variants
+like `LanguageToggle`), and wired it into `app/layout.tsx` and both
+headers (`TopBar`, `HomeHeader`).
+Extended `app/globals.css`'s `@theme` block with three new tokens -
+`--color-navy-deep` (chrome that must always stay dark navy: headers,
+solid buttons, badges sitting on a fixed-color background), `--color-surface`
+(card backgrounds), `--color-ink-muted` (secondary text) - plus a `.dark`
+class block overriding `--color-cream`, `--color-cream-dark`, `--color-navy`
+(now semantic "ink" that inverts), `--color-navy-light`, `--color-surface`,
+and `--color-ink-muted`. Updated ~20 components/pages: badges and buttons
+with a fixed-color background (gold "cheapest" badge, "fastest" badge, all
+solid-navy buttons/header) now use `-deep`/literal white instead of the
+semantic (inverting) navy/white, so their contrast stays correct in dark
+mode; `bg-white` card backgrounds became `bg-surface`; `text-neutral-400/
+500/600` became `text-ink-muted`.
+**Problem found while verifying:** after wiring everything up, toggling
+dark mode changed the icon and set `localStorage`/the `dark` class
+correctly, but nothing on the page visually changed. **Cause:** the
+existing `@theme inline { ... }` block (inherited from the project's
+original setup, needed because it also defines `--font-sans: var(--font-geist-sans)`,
+a reference to another CSS variable) was inlining *every* value in that
+block as a static literal at build time - including the color tokens -
+so generated utilities like `.bg-cream` compiled to a hardcoded hex
+value instead of `background-color: var(--color-cream)`. A `.dark`
+class override therefore had nothing to override at the utility level.
+**Fix:** split the single `@theme inline` block into two - `@theme inline`
+for just the two font variables that genuinely need resolving against
+another CSS variable, and a plain `@theme { ... }` for the color tokens,
+which now compiles to `var()`-based utilities `.dark` can actually
+override. Verified via the compiled CSS in `.next/` directly.
+**Second problem found while verifying:** store logos (rendered with
+`mix-blend-multiply` so a white logo background disappears into the
+page) turned nearly invisible in dark mode, since multiply blending
+needs a *light* backdrop to read dark logo lines, and the backdrop
+itself had gone dark. **Fix:** wrapped each logo in a small `bg-white`
+tile that stays literal white regardless of theme (`components/Hero.tsx`'s
+"Participating Bookstores" row and `app/stores/page.tsx`'s store cards).
+**Verified:** `npm run build`/`npm run lint` pass. In the browser:
+toggling dark mode now correctly re-themes the whole page (backgrounds,
+text, cards, badges, buttons) while store logos stay legible on their
+white tiles; toggling back to light mode reverts cleanly; the choice
+persists across a full reload; tested together with Arabic/RTL (works
+in both directions) and re-confirmed search still works in dark mode.
+
 ## 2026-11-11
 
 ### Node.js was not installed

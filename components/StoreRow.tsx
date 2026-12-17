@@ -22,10 +22,10 @@ export function StoreRow({ row, badges }: { row: Row; badges: Badges }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
           {badges.cheapestKey === key && (
-            <Badge label={t("cheapestBadge")} className="bg-gold text-navy" />
+            <Badge label={t("cheapestBadge")} className="bg-gold text-navy-deep" />
           )}
           {badges.fastestKey === key && (
-            <Badge label={t("fastestBadge")} className="bg-navy text-white" />
+            <Badge label={t("fastestBadge")} className="bg-navy-deep text-white" />
           )}
           {badges.withinBudgetKeys.has(key) && (
             <Badge label={t("withinBudgetBadge")} className="border border-navy/20 bg-cream-dark text-navy" />
@@ -50,8 +50,8 @@ export function StoreRow({ row, badges }: { row: Row; badges: Badges }) {
               <span className="font-medium text-red-600">{t("outOfStock")}</span>
             )}
           </div>
-          <div className="text-neutral-600">{formatOmr(row.listing.price_omr, lang)}</div>
-          <div className="text-neutral-600">
+          <div className="text-ink-muted">{formatOmr(row.listing.price_omr, lang)}</div>
+          <div className="text-ink-muted">
             {t("deliveryFeeLabel")}:{" "}
             {row.free_shipping
               ? t("freeShipping")
@@ -62,7 +62,7 @@ export function StoreRow({ row, badges }: { row: Row; badges: Badges }) {
           <div className="font-bold text-navy">
             {t("totalLabel")}: {row.total_omr !== null ? formatOmr(row.total_omr, lang) : "—"}
           </div>
-          <div className="text-xs text-neutral-500">
+          <div className="text-xs text-ink-muted">
             {t("estimatedDaysLabel")}:{" "}
             {row.days_estimate === "TODO" ? t("estimatedDaysUnknown") : row.days_estimate}
           </div>
@@ -72,7 +72,7 @@ export function StoreRow({ row, badges }: { row: Row; badges: Badges }) {
           href={row.listing.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 whitespace-nowrap rounded-full bg-navy px-4 py-2.5 font-semibold text-white hover:bg-navy-light"
+          className="flex items-center gap-2 whitespace-nowrap rounded-full bg-navy-deep px-4 py-2.5 font-semibold text-white hover:bg-navy-light"
         >
           <CartIcon className="h-4 w-4" />
           {t("buyButton")}
