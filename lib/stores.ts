@@ -26,6 +26,16 @@ export const STORE_LOGO_IS_WHITE: Record<StoreId, boolean> = {
   rawazin: false,
 };
 
+// Each store's own published commercial address (footer / contact section
+// on their site), not a guess - Phenuq in particular is not in Muscat like
+// the other three.
+export const STORE_CITIES: Record<StoreId, { ar: string; en: string }> = {
+  thawaqa: { ar: "مسقط", en: "Muscat" },
+  unibook: { ar: "مسقط", en: "Muscat" },
+  phenuq: { ar: "صور", en: "Sur" },
+  rawazin: { ar: "مسقط", en: "Muscat" },
+};
+
 export const STORE_HOMEPAGES: Record<StoreId, string> = {
   thawaqa: "https://thawaqa.com",
   unibook: "https://unibookom.com",

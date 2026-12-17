@@ -5,6 +5,7 @@ import { useLanguage } from "@/lib/i18n";
 import { STORE_NAMES, STORE_HOMEPAGES, STORE_LOGOS, STORE_LOGO_IS_WHITE } from "@/lib/stores";
 import { LanguageToggle } from "./LanguageToggle";
 import { MyListLink } from "./MyListLink";
+import { NavLink } from "./NavLink";
 import type { StoreId } from "@/lib/types";
 
 const STORE_ORDER: StoreId[] = ["thawaqa", "unibook", "phenuq", "rawazin"];
@@ -20,7 +21,10 @@ export function HomeHeader({ lastUpdated }: { lastUpdated: Date }) {
   return (
     <div className="flex flex-col items-center gap-4 pt-4 text-center">
       <div className="flex w-full items-center justify-between">
-        <MyListLink />
+        <div className="flex items-center gap-4">
+          <NavLink href="/stores">{t("storesPageTitle")}</NavLink>
+          <MyListLink />
+        </div>
         <LanguageToggle />
       </div>
 

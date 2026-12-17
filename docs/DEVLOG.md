@@ -204,6 +204,36 @@ Typed a real ISBN (`9789933354107`) into the manual-entry fallback and
 confirmed it populated the search box and returned the matching book as
 the top result.
 
+### Stores page
+
+Added `/stores`: each of the four stores' logo, city, number of distinct
+books currently in the catalog sample, delivery rules read straight from
+`data/delivery.json` (flat fee / "varies by governorate" / free-shipping
+threshold / estimated delivery time, with a "TBD" fallback for the
+still-unscraped per-store delivery-time fields), and a link to the
+store's homepage. Reused `STORE_NAMES`/`STORE_HOMEPAGES`/`STORE_LOGOS`
+from `lib/stores.ts` and `delivery` from `lib/catalog.ts` - no new data
+pipeline, no scraper changes.
+Added a `STORE_CITIES` map to `lib/stores.ts`. Rather than guess, I
+fetched each store's own published commercial address: Thawaqa's and
+Unibook's site footers state an address in محافظة مسقط (Muscat
+governorate); Rawazin's homepage has an explicit "العنوان التجاري"
+(commercial address) section stating مسقط (Muscat); Phenuq's contact
+section states "سلطنة عمان | ولاية صور" (Sur) - notably *not* Muscat
+like the other three, which a guess would likely have gotten wrong.
+(A plain keyword search for "مسقط"/"Muscat" on Rawazin's homepage also
+turned up a false positive - a product listing titled "مجلة نزوى"
+("Nizwa Magazine") - confirming city data needed to come from each
+store's own address section, not an incidental text match.)
+Added a small reusable `components/NavLink.tsx` and linked to `/stores`
+from both headers (`TopBar`, `HomeHeader`).
+**Verified:** `npm run build`/`npm run lint` pass (new static `/stores`
+route). In the browser: all four store cards render with the right
+city, book count, and delivery summary (confirmed Phenuq shows Sur, not
+Muscat); switched to Arabic and confirmed RTL layout and translated
+labels; re-confirmed ordinary text search (`"البعث"`) still returns
+results from the home page.
+
 ## 2026-11-11
 
 ### Node.js was not installed

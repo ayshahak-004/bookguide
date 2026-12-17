@@ -70,6 +70,13 @@ const dict = {
   },
   scanIsbnManualLabel: { ar: "أو أدخل رقم ISBN يدوياً", en: "Or enter ISBN manually" },
   scanIsbnManualSubmit: { ar: "بحث", en: "Search" },
+  storesPageTitle: { ar: "المتاجر", en: "Stores" },
+  cityLabel: { ar: "المدينة", en: "City" },
+  booksInSampleLabel: { ar: "كتاب في العينة الحالية", en: "books in current sample" },
+  flatFeeDescription: { ar: "رسم توصيل ثابت", en: "Flat delivery fee" },
+  byRegionFeeDescription: { ar: "يختلف حسب المحافظة", en: "Varies by governorate" },
+  freeOverDescription: { ar: "توصيل مجاني فوق", en: "Free shipping over" },
+  visitStoreLabel: { ar: "زيارة المتجر", en: "Visit store" },
 } as const;
 
 export type TranslationKey = keyof typeof dict;
