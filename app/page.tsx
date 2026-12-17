@@ -1,14 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import catalogData from "@/data/catalog.json";
-import deliveryData from "@/data/delivery.json";
-import { groupListings } from "@/lib/group";
-import { createSearchIndex, searchBooks } from "@/lib/search";
+import { fuse, delivery, lastUpdated } from "@/lib/catalog";
+import { searchBooks } from "@/lib/search";
 import { buildRows, sortRows, computeBadges } from "@/lib/rows";
 import { useLanguage } from "@/lib/i18n";
 import { REGIONS, loadSavedRegion, saveRegion } from "@/lib/regions";
-import type { DeliveryData, Listing } from "@/lib/types";
 import { SearchBar } from "@/components/SearchBar";
 import { RegionSelect } from "@/components/RegionSelect";
 import { FiltersBar } from "@/components/FiltersBar";
@@ -16,13 +13,6 @@ import { BookCard } from "@/components/BookCard";
 import { TopBar } from "@/components/TopBar";
 import { HomeHeader, ParticipatingStores } from "@/components/Hero";
 import { NotFoundState } from "@/components/NotFoundState";
-
-const allBooks = groupListings(catalogData as Listing[]);
-const fuse = createSearchIndex(allBooks);
-const delivery = deliveryData as DeliveryData;
-const lastUpdated = new Date(
-  Math.max(...(catalogData as Listing[]).map((l) => new Date(l.scraped_at).getTime()))
-);
 
 export default function Home() {
   const { t } = useLanguage();

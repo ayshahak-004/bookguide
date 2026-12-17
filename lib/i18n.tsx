@@ -44,6 +44,8 @@ const dict = {
   languageToggle: { ar: "English", en: "العربية" },
   resultsCount: { ar: "نتيجة", en: "results" },
   lastUpdatedLabel: { ar: "آخر تحديث للبيانات", en: "Data last updated" },
+  backLabel: { ar: "رجوع", en: "Back" },
+  bookNotFoundTitle: { ar: "لم يتم العثور على هذا الكتاب", en: "Book not found" },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

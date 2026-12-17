@@ -91,6 +91,27 @@ Ran the full pipeline per the existing order in `CLAUDE.md`/README.
   out of stock), Phenuq "1984" (4.00 OMR, in stock), Unibook "العادات
   الذرية" (4.20 OMR, out of stock).
 
+## 2026-12-17 (features branch)
+
+### Book detail page
+
+Added `/book/[id]` (`app/book/[id]/page.tsx`), a `lib/catalog.ts` module
+(shared `allBooks`/`fuse`/`delivery`/`lastUpdated`, previously computed
+inline in `app/page.tsx` - moved so new pages don't each re-import and
+re-group `catalog.json` separately), and made `BookCard`'s cover/title a
+`next/link` to the book's detail page (`linkToDetail` prop, default true,
+set to false on the detail page itself to avoid a redundant self-link).
+The route param is `encodeURIComponent(book.key)` (e.g. `isbn:...` or a
+normalized-title key) decoded back on the page; a client component reads
+it via `useParams()` rather than the (possibly-async) `params` prop, to
+match the rest of the app's all-client-component pattern.
+**Verified:** `npm run build` (static `/` + dynamic `/book/[id]`) and
+`npm run lint` both pass. Manually searched "atomic habits" in a real
+browser, confirmed badges/results still render, clicked through to
+`/book/isbn%3A9781847941831` and confirmed the full store comparison
+(price, stock, delivery, total, Buy links) renders identically to the
+search-results card.
+
 ## 2026-11-11
 
 ### Node.js was not installed
