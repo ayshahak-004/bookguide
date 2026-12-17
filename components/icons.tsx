@@ -67,6 +67,19 @@ export function HeartIcon({ className, filled }: { className?: string; filled?: 
   );
 }
 
+export function BarcodeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M4 5v14M8 5v14M11 5v14M14 5v14M16.5 5v14M20 5v14"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function StoreTile({
   label,
   color,

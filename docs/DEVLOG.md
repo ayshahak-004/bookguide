@@ -174,6 +174,36 @@ in a real browser) - the plan correctly chose the single-store option,
 and the grand total (OMR 18.500) matched `8.000 + 4.800 + 4.700 + 1.000`
 delivery by hand. Search still returns results afterward.
 
+### Scan ISBN
+
+Added `html5-qrcode` (npm) and `components/ScanIsbnButton.tsx`: a barcode
+button next to the search bar opens a modal that dynamically `import()`s
+`html5-qrcode` only once opened (kept out of the main bundle - confirmed
+in the build output: its chunk, ~362KB, isn't among the scripts the home
+page's prerendered HTML actually references) and scans for EAN-13/EAN-8
+(ISBN) codes via the device camera, falling back to a manual-entry text
+field that's always visible alongside it. A scanned or typed code is fed
+straight into the existing search box state, so it's found via the
+already-weighted `isbn` Fuse.js key - no search logic touched.
+**Problem found while verifying:** opening the modal, closing it, and
+reopening it (or just opening it where no camera exists) crashed the
+whole page with `Error: Cannot stop, scanner is not running or paused.`
+**Cause:** the scanner's cleanup `useEffect` called `scanner.stop()`
+unconditionally; `html5-qrcode`'s `stop()` throws *synchronously* (not
+just a rejected promise) when the scanner never reached a running state -
+e.g. the camera failed to start, or the modal unmounted before `start()`
+resolved - so the existing `.catch()` never ran and React surfaced the
+throw as an uncaught render error.
+**Fix:** wrapped the `stop()` call itself in try/catch (in addition to the
+promise `.catch()`), falling back to a bare `scanner.clear()` in the
+catch branch.
+**Verified:** `npm run build`/`npm run lint` pass. In a real browser (no
+camera device in this environment, so every open exercises the failure
+path): opened the modal, closed it, reopened it - no crash, console clean.
+Typed a real ISBN (`9789933354107`) into the manual-entry fallback and
+confirmed it populated the search box and returned the matching book as
+the top result.
+
 ## 2026-11-11
 
 ### Node.js was not installed

@@ -14,6 +14,7 @@ import { TopBar } from "@/components/TopBar";
 import { HomeHeader, ParticipatingStores } from "@/components/Hero";
 import { NotFoundState } from "@/components/NotFoundState";
 import { HomeSections } from "@/components/HomeSections";
+import { ScanIsbnButton } from "@/components/ScanIsbnButton";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -56,7 +57,10 @@ export default function Home() {
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6">
       {hasQuery ? <TopBar /> : <HomeHeader lastUpdated={lastUpdated} />}
 
-      <SearchBar value={query} onChange={setQuery} />
+      <div className="flex items-center gap-2">
+        <SearchBar value={query} onChange={setQuery} />
+        <ScanIsbnButton onScan={setQuery} />
+      </div>
 
       {!hasQuery && (
         <>

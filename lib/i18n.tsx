@@ -63,6 +63,13 @@ const dict = {
     ar: "غير متوفرة حالياً في أي متجر:",
     en: "Not currently available anywhere:",
   },
+  scanIsbnLabel: { ar: "مسح الباركود (ISBN)", en: "Scan ISBN" },
+  scanIsbnCameraError: {
+    ar: "تعذّر الوصول إلى الكاميرا. أدخل رقم ISBN يدوياً بدلاً من ذلك.",
+    en: "Couldn't access the camera. Enter the ISBN manually instead.",
+  },
+  scanIsbnManualLabel: { ar: "أو أدخل رقم ISBN يدوياً", en: "Or enter ISBN manually" },
+  scanIsbnManualSubmit: { ar: "بحث", en: "Search" },
 } as const;
 
 export type TranslationKey = keyof typeof dict;
