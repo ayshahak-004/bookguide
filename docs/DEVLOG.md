@@ -3,6 +3,30 @@
 Dated entries for notable problems hit while building this project, their
 cause, the fix, and how the fix was checked.
 
+## 2026-12-17 (features branch merged and deployed to production)
+
+### Merged the 9-feature branch to master and deployed to production
+
+Ran `npm run lint` and `npm run build` one last time on the `features`
+branch - both clean, nothing left to fix or commit. `master` hadn't
+diverged since `features` branched off it, so the merge
+(`git merge features --ff-only`) was a plain fast-forward; pushed both
+`master` and `features` to GitHub, then deployed with
+`vercel deploy --prod`.
+
+**Verified on the live site** (https://bookguide.vercel.app), not just
+locally: search, a book detail page (including the new WhatsApp/copy-
+link share buttons), My List with a real wishlisted book and its
+"Best way to buy" plan, the Stores and About pages, the dark mode
+toggle, the Arabic/English switch (together with dark mode and RTL at
+once), and that changing the governorate actually recalculates the
+total - checked against a Rawazin listing specifically, since Rawazin
+is the one store with real per-governorate fees: delivery dropped from
+OMR 2.500 (Musandam's remote-area surcharge) to OMR 2.000 (Muscat) and
+the total updated from OMR 6.700 to OMR 6.200 when the governorate was
+changed. No problems found - console was clean except for noise from an
+unrelated browser extension (Zotero) with no connection to the app.
+
 ## 2026-12-17
 
 ### Investigated reported SAR/USD pricing on Rawazin - turned out to be display-only
