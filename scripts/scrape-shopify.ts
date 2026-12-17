@@ -1,4 +1,4 @@
-import { politeFetchJson } from "./lib/http";
+import { politeFetchJson, politeFetchText } from "./lib/http";
 import type { Listing, StoreId } from "../lib/types";
 
 interface ShopifyVariant {
@@ -21,11 +21,30 @@ interface ShopifyProductsResponse {
 const PAGE_LIMIT = 250;
 const MAX_PRODUCTS = 80;
 
+// /products.json carries no per-item currency field - it's implicitly the
+// shop's base currency. Checked once per scrape (not per product) against
+// the homepage's embedded shop settings, which are server-rendered and
+// unaffected by a visitor's geolocation-driven *display* currency.
+async function verifyShopifyCurrency(store: StoreId, baseUrl: string): Promise<void> {
+  const html = await politeFetchText(baseUrl);
+  if (!html) {
+    throw new Error("could not fetch homepage to verify store currency");
+  }
+  const match = html.match(/"currencyCode":"([A-Z]{3})"/) ?? html.match(/"currency":"([A-Z]{3})"/);
+  const currency = match?.[1];
+  if (currency !== "OMR") {
+    throw new Error(`store currency is "${currency ?? "unknown"}", expected OMR`);
+  }
+  console.log(`[${store}] verified store currency: OMR`);
+}
+
 export async function scrapeShopify(
   store: StoreId,
   baseUrl: string,
   maxProducts: number = MAX_PRODUCTS
 ): Promise<Listing[]> {
+  await verifyShopifyCurrency(store, baseUrl);
+
   const listings: Listing[] = [];
   const scrapedAt = new Date().toISOString();
 

@@ -1,4 +1,4 @@
-import { writeFile, mkdir } from "fs/promises";
+import { writeFile, mkdir, readFile, access } from "fs/promises";
 import path from "path";
 import { scrapeShopify } from "./scrape-shopify";
 import { scrapeZid } from "./scrape-zid";
@@ -11,7 +11,30 @@ const STORES: Array<{ run: () => Promise<Listing[]>; label: string }> = [
   { label: "rawazin", run: () => scrapeZid("rawazin", "https://rawazin.om") },
 ];
 
+// Snapshots the catalog as it stood before this run, so a later step
+// (add-price-history.ts) can diff the fresh scrape against it. A no-op the
+// very first time, when there's nothing yet to archive.
+async function archivePreviousCatalog(catalogPath: string, historyDir: string) {
+  try {
+    await access(catalogPath);
+  } catch {
+    return;
+  }
+  const current = await readFile(catalogPath, "utf-8");
+  await mkdir(historyDir, { recursive: true });
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const historyPath = path.join(historyDir, `catalog-${dateStr}.json`);
+  await writeFile(historyPath, current, "utf-8");
+  console.log(`Archived previous catalog to ${historyPath}`);
+}
+
 async function main() {
+  const dataDir = path.join(__dirname, "..", "data");
+  const catalogPath = path.join(dataDir, "catalog.json");
+  const historyDir = path.join(dataDir, "history");
+
+  await archivePreviousCatalog(catalogPath, historyDir);
+
   const catalog: Listing[] = [];
 
   for (const store of STORES) {
@@ -23,12 +46,10 @@ async function main() {
     }
   }
 
-  const dataDir = path.join(__dirname, "..", "data");
   await mkdir(dataDir, { recursive: true });
-  const outPath = path.join(dataDir, "catalog.json");
-  await writeFile(outPath, JSON.stringify(catalog, null, 2), "utf-8");
+  await writeFile(catalogPath, JSON.stringify(catalog, null, 2), "utf-8");
 
-  console.log(`\nWrote ${catalog.length} listings to ${outPath}`);
+  console.log(`\nWrote ${catalog.length} listings to ${catalogPath}`);
 }
 
 main();

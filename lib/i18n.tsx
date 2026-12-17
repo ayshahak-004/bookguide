@@ -43,6 +43,7 @@ const dict = {
   searchHint: { ar: "ابدأ بكتابة اسم الكتاب أو المؤلف", en: "Start typing a book title or author" },
   languageToggle: { ar: "English", en: "العربية" },
   resultsCount: { ar: "نتيجة", en: "results" },
+  lastUpdatedLabel: { ar: "آخر تحديث للبيانات", en: "Data last updated" },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

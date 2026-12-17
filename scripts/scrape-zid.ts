@@ -9,6 +9,7 @@ export interface ZidProductJsonLd {
   image?: string | string[];
   offers?: {
     price: string;
+    priceCurrency?: string;
     availability: string;
   };
 }
@@ -66,6 +67,16 @@ export async function fetchZidListing(store: StoreId, url: string): Promise<List
 
   const product = extractJsonLdProduct(html);
   if (!product || !product.offers) return null;
+
+  // The server-rendered JSON-LD price is always the store's base OMR price
+  // (checked: a live browser outside Oman shows a client-side-only SAR/USD
+  // currency *selector*, but that never touches this static HTML). Reject
+  // defensively anyway, rather than silently writing a mismatched price.
+  const currency = product.offers.priceCurrency;
+  if (currency && currency !== "OMR") {
+    console.warn(`  [skip] unexpected currency "${currency}" for ${url}`);
+    return null;
+  }
 
   const sku = product.sku;
   const image = Array.isArray(product.image) ? product.image[0] : product.image;

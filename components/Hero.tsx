@@ -8,8 +8,13 @@ import type { StoreId } from "@/lib/types";
 
 const STORE_ORDER: StoreId[] = ["thawaqa", "unibook", "phenuq", "rawazin"];
 
-export function HomeHeader() {
-  const { t } = useLanguage();
+export function HomeHeader({ lastUpdated }: { lastUpdated: Date }) {
+  const { t, lang } = useLanguage();
+  const formattedDate = lastUpdated.toLocaleDateString(lang === "ar" ? "ar-OM" : "en-GB", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 
   return (
     <div className="flex flex-col items-center gap-4 pt-4 text-center">
@@ -23,6 +28,9 @@ export function HomeHeader() {
       </div>
 
       <p className="text-sm text-neutral-600">{t("appSubtitle")}</p>
+      <p className="text-xs text-neutral-400">
+        {t("lastUpdatedLabel")}: {formattedDate}
+      </p>
     </div>
   );
 }

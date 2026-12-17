@@ -20,6 +20,9 @@ import { NotFoundState } from "@/components/NotFoundState";
 const allBooks = groupListings(catalogData as Listing[]);
 const fuse = createSearchIndex(allBooks);
 const delivery = deliveryData as DeliveryData;
+const lastUpdated = new Date(
+  Math.max(...(catalogData as Listing[]).map((l) => new Date(l.scraped_at).getTime()))
+);
 
 export default function Home() {
   const { t } = useLanguage();
@@ -60,7 +63,7 @@ export default function Home() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6">
-      {hasQuery ? <TopBar /> : <HomeHeader />}
+      {hasQuery ? <TopBar /> : <HomeHeader lastUpdated={lastUpdated} />}
 
       <SearchBar value={query} onChange={setQuery} />
 

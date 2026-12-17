@@ -3,6 +3,94 @@
 Dated entries for notable problems hit while building this project, their
 cause, the fix, and how the fix was checked.
 
+## 2026-12-17
+
+### Investigated reported SAR/USD pricing on Rawazin - turned out to be display-only
+
+**Problem:** The user reported seeing SAR (ر.س) and USD prices when visiting
+Rawazin (and another Zid store) in a live browser from outside Oman, and
+asked that the scraper verify every listing's currency is OMR before this
+refresh, fixing it if not.
+**Cause:** Investigated by fetching a Rawazin product page's raw HTML
+directly (`curl`, no JS execution) and diffing it against what a browser
+renders. The server-rendered `Product` JSON-LD - what the scraper actually
+reads - carried `"priceCurrency": "OMR"` and the correct OMR price. The
+`SAR`/`ر.س` text only appeared in (1) a client-side country/currency
+*selector* dropdown (`data-currency="SAR"` options for other GCC countries)
+and (2) a client-side JS block that swaps currency symbols for display after
+the page loads - both invisible to a plain HTTP fetch. Confirmed the same
+for Unibook, Phenuq (`priceCurrency": "OMR"` in their JSON-LD) and Thawaqa
+(`"currencyCode":"OMR"` / `"shopInfo":{"currency":"OMR"}` embedded directly
+in its Shopify theme HTML). So the scraper was never actually affected -
+the browser-visible SAR/USD is a purely cosmetic geo-based conversion that
+only runs after JS executes.
+**Fix:** No incorrect data existed to fix, but added a guard rail so a real
+future currency regression can't silently corrupt `price_omr`: `scrape-zid.ts`
+now reads `offers.priceCurrency` from each product's JSON-LD and rejects
+(skips, with a warning) any listing where it's present and not `"OMR"`.
+`scrape-shopify.ts` can't check per-product (`/products.json` has no
+currency field), so it fetches the store's homepage once per scrape and
+verifies the embedded `currencyCode`/`currency` field is `"OMR"`, throwing
+(which the orchestrator in `scrape.ts` already treats as a skip-this-store
+failure) otherwise.
+**Verified:** Re-ran the full scrape; the console logged
+`[thawaqa] verified store currency: OMR` and zero `[skip] unexpected
+currency` warnings from any of the three Zid stores. Re-fetched three live
+product pages afterward (one per affected store) and cross-checked their
+JSON-LD against what ended up in `catalog.json` - currency, price, and
+stock status all matched exactly (see "Catalog refresh" report below).
+
+### Added price/stock history tracking
+
+**Problem:** Wanted to start building toward "price dropped" / "back in
+stock" badges, which need a previous value to compare against - nothing in
+the pipeline retained one; each refresh simply overwrote `catalog.json`.
+**Fix:** `scrape.ts` now archives whatever `catalog.json` currently holds to
+`data/history/catalog-YYYY-MM-DD.json` *before* overwriting it (a no-op on
+the very first run, when there's nothing yet to archive). A new script,
+`scripts/add-price-history.ts`, runs at the end of the refresh pipeline
+(after `trim-thawaqa.ts`, once the catalog is in its final shape): it loads
+the most recent file in `data/history/`, matches each current listing to its
+previous counterpart by `(store, url)`, and writes `prev_price_omr` /
+`prev_in_stock` onto it. Matching by URL rather than ISBN/title was a
+deliberate choice - URLs are stable per product on all four stores and don't
+depend on the author-extraction regex or title-normalization matcher being
+exactly right.
+**Verified:** Ran it against this refresh's archived snapshot
+(`data/history/catalog-2026-12-17.json`, the pre-refresh catalog) - see the
+report below for the resulting diff counts. Spot-checked two individual
+listings in `catalog.json` by hand and confirmed `prev_price_omr`/
+`prev_in_stock` matched what that same URL held in the archived snapshot.
+
+### Catalog refresh (base scrape -> targeted -> trim -> price-history -> audit)
+
+Ran the full pipeline per the existing order in `CLAUDE.md`/README.
+
+- **Per-store listing counts (vs. the 2026-11-11 catalog this replaced):**
+  thawaqa 143 -> 146, unibook 117 -> 114, phenuq 96 -> 97, rawazin 104 -> 103.
+  Total 460 -> 460 (coincidentally identical; the baseline sample sizes are
+  fixed, so totals track `MAX_PRODUCTS`/trim constants, not real catalog
+  growth).
+- **Changes since the last refresh** (via `add-price-history.ts`, matched by
+  store+URL against the archived prior catalog, 357/460 listings matched):
+  15 price changes, 18 listings newly back in stock, 16 newly out of stock,
+  103 listings with no prior match (new to the sample - expected, since the
+  baseline ~80/store sample is a different random slice of each store's
+  sitemap/products.json each run, not a fixed tracked set; only the 42 demo
+  titles and any coincidental overlap carry history across refreshes).
+- **Store failures:** none - all four stores scraped successfully, and the
+  new currency guard rejected 0 listings.
+- **Targeted titles:** 42/42 still resolve (`audit-targeted.ts`), 0
+  duplicate URLs in the final catalog.
+- **Bundle size:** `catalog.json` 224KB -> 244KB (the new `prev_price_omr`/
+  `prev_in_stock` fields add a little weight); largest JS chunk after
+  `npm run build` is ~266KB (`272121` bytes), comfortably under the ~300KB
+  ceiling.
+- **Spot-checks** (live JSON-LD vs. `catalog.json`, all three matched
+  exactly on price, stock, and currency): Rawazin "Atomic Habits" (7.7 OMR,
+  out of stock), Phenuq "1984" (4.00 OMR, in stock), Unibook "العادات
+  الذرية" (4.20 OMR, out of stock).
+
 ## 2026-11-11
 
 ### Node.js was not installed

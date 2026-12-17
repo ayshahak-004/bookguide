@@ -11,6 +11,8 @@ export interface Listing {
   url: string;
   image_url?: string;
   scraped_at: string;
+  prev_price_omr?: number;
+  prev_in_stock?: boolean;
 }
 
 export interface StoreDelivery {
