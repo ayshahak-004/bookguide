@@ -70,6 +70,8 @@ const dict = {
   },
   scanIsbnManualLabel: { ar: "أو أدخل رقم ISBN يدوياً", en: "Or enter ISBN manually" },
   scanIsbnManualSubmit: { ar: "بحث", en: "Search" },
+  scanIsbnTakePhotoLabel: { ar: "التقط صورة", en: "Take a photo" },
+  scanIsbnLookingUpLabel: { ar: "جارٍ البحث عن الكتاب...", en: "Looking up the book..." },
   storesPageTitle: { ar: "المتاجر", en: "Stores" },
   cityLabel: { ar: "المدينة", en: "City" },
   booksInSampleLabel: { ar: "كتاب في العينة الحالية", en: "books in current sample" },

@@ -1,31 +1,96 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useLanguage } from "@/lib/i18n";
+import { isIsbnInCatalog } from "@/lib/catalog";
+import { lookupTitleByIsbn } from "@/lib/isbnLookup";
 import { BarcodeIcon } from "./icons";
+import type { Html5QrcodeSupportedFormats as FormatsEnum } from "html5-qrcode";
 
 const READER_ELEMENT_ID = "isbn-scanner-reader";
+const PHOTO_READER_ELEMENT_ID = "isbn-scanner-photo-reader";
+
+function barcodeFormats(formats: typeof FormatsEnum) {
+  // ISBN barcodes on books are EAN-13 (occasionally EAN-8 for small
+  // editions); UPC_A/UPC_E are included too since some store-branded
+  // stickers cover the ISBN barcode with a UPC one. QR is intentionally
+  // excluded - restricting the decoder to formats that can actually occur
+  // here cuts down on false "no match" frames.
+  return [formats.EAN_13, formats.EAN_8, formats.UPC_A, formats.UPC_E];
+}
 
 export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [manualIsbn, setManualIsbn] = useState("");
   const [cameraError, setCameraError] = useState(false);
+  const [isResolving, setIsResolving] = useState(false);
+  const [isDecodingPhoto, setIsDecodingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
+  const [successFlash, setSuccessFlash] = useState(false);
   // html5-qrcode is only imported dynamically below (it's heavy and
-  // camera-only, so it shouldn't sit in the main bundle) - this ref just
-  // needs a type, not a module-level import.
+  // camera-only, so it shouldn't sit in the main bundle) - these refs just
+  // need a type, not a module-level import.
   const scannerRef = useRef<import("html5-qrcode").Html5Qrcode | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  // Both the live scanner and the "take a photo" path can produce a decode;
+  // this guards against handling more than one for the same modal session
+  // (the live scanner keeps calling its success callback every frame until
+  // it's actually stopped, which only happens once state updates settle).
+  const processingRef = useRef(false);
+
+  const resolveAndEmit = useCallback(
+    async (rawText: string) => {
+      if (processingRef.current) return;
+      processingRef.current = true;
+
+      try {
+        scannerRef.current?.pause(true);
+      } catch {
+        // not running yet / already stopped - nothing to pause
+      }
+
+      try {
+        navigator.vibrate?.(200);
+      } catch {
+        // Vibration API isn't supported (e.g. iOS Safari) - the flash below still gives feedback.
+      }
+      setSuccessFlash(true);
+      window.setTimeout(() => setSuccessFlash(false), 250);
+
+      const isbn = rawText.replace(/[^0-9]/g, "") || rawText.trim();
+
+      if (isIsbnInCatalog(isbn)) {
+        setOpen(false);
+        onScan(isbn);
+        return;
+      }
+
+      // Not in our sample catalog - ask Open Library/Google Books for the
+      // title so the search can still find it by name. Only the raw ISBN
+      // (which will show "not found", same as before) is left if that fails too.
+      setIsResolving(true);
+      const title = await lookupTitleByIsbn(isbn);
+      setIsResolving(false);
+      setOpen(false);
+      onScan(title ?? isbn);
+    },
+    [onScan]
+  );
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    processingRef.current = false;
 
     import("html5-qrcode").then(({ Html5Qrcode, Html5QrcodeSupportedFormats }) => {
       if (cancelled) return;
       const scanner = new Html5Qrcode(READER_ELEMENT_ID, {
-        formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8],
+        formatsToSupport: barcodeFormats(Html5QrcodeSupportedFormats),
         // Lets Chrome/Edge use their native BarcodeDetector when available,
-        // which reads 1D barcodes far more reliably than the JS fallback.
+        // which reads 1D barcodes far more reliably than the JS fallback -
+        // html5-qrcode falls back to its own decoder automatically on
+        // browsers (like Safari) that don't support it.
         useBarCodeDetectorIfSupported: true,
         verbose: false,
       });
@@ -33,15 +98,23 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
 
       scanner
         .start(
-          { facingMode: "environment" },
-          // EAN-13/EAN-8 are wide and short, not square like a QR code - a
-          // square scan box crops the sides off the barcode at normal
+          {
+            facingMode: "environment",
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            // focusMode isn't in TS's MediaTrackConstraintSet typings yet,
+            // but real browsers support it - keeps the barcode sharp instead
+            // of hunting focus once on a close-up object.
+            advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet],
+          },
+          // EAN-13/EAN-8/UPC are wide and short, not square like a QR code -
+          // a square scan box crops the sides off the barcode at normal
           // holding distance, so frames almost never decode. A wide box
-          // matching the barcode's own proportions fixes that.
-          { fps: 10, qrbox: { width: 280, height: 140 } },
+          // matching the visible frame and the barcode's own proportions
+          // fixes that.
+          { fps: 10, qrbox: { width: 300, height: 150 } },
           (decodedText) => {
-            onScan(decodedText);
-            setOpen(false);
+            void resolveAndEmit(decodedText);
           },
           () => {
             // per-frame "nothing decoded yet" callback - expected on most frames
@@ -73,7 +146,31 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
         scannerRef.current = null;
       }
     };
-  }, [open, onScan]);
+  }, [open, resolveAndEmit]);
+
+  const handlePhotoCapture = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setPhotoError(false);
+    setIsDecodingPhoto(true);
+    try {
+      const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
+      const photoScanner = new Html5Qrcode(PHOTO_READER_ELEMENT_ID, {
+        formatsToSupport: barcodeFormats(Html5QrcodeSupportedFormats),
+        useBarCodeDetectorIfSupported: true,
+        verbose: false,
+      });
+      const decodedText = await photoScanner.scanFile(file, false);
+      photoScanner.clear();
+      await resolveAndEmit(decodedText);
+    } catch {
+      setPhotoError(true);
+    } finally {
+      setIsDecodingPhoto(false);
+    }
+  };
 
   const handleManualSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -90,6 +187,7 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
         type="button"
         onClick={() => {
           setCameraError(false);
+          setPhotoError(false);
           setOpen(true);
         }}
         aria-label={t("scanIsbnLabel")}
@@ -108,8 +206,50 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
               </button>
             </div>
 
-            {!cameraError && <div id={READER_ELEMENT_ID} className="overflow-hidden rounded-xl" />}
+            {!cameraError && (
+              <div className="relative overflow-hidden rounded-xl">
+                <div id={READER_ELEMENT_ID} />
+                <div
+                  aria-hidden
+                  className={`pointer-events-none absolute inset-0 bg-white transition-opacity duration-200 ${
+                    successFlash ? "opacity-70" : "opacity-0"
+                  }`}
+                />
+                {isResolving && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-surface/90">
+                    <p className="text-sm font-semibold text-navy">{t("scanIsbnLookingUpLabel")}</p>
+                  </div>
+                )}
+              </div>
+            )}
             {cameraError && <p className="text-sm text-red-600">{t("scanIsbnCameraError")}</p>}
+
+            {/* Hidden container html5-qrcode needs to exist in the DOM to decode
+                a captured photo into - never shown, so it's placed off-screen
+                rather than display:none, which can upset its internal canvas sizing. */}
+            <div id={PHOTO_READER_ELEMENT_ID} className="absolute -left-[9999px] h-px w-px overflow-hidden" />
+
+            <div className="flex flex-col gap-1">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => {
+                  void handlePhotoCapture(e);
+                }}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isDecodingPhoto}
+                className="rounded-xl border-2 border-navy/15 px-4 py-2 font-semibold text-navy hover:border-navy disabled:opacity-60"
+              >
+                {isDecodingPhoto ? t("scanIsbnLookingUpLabel") : t("scanIsbnTakePhotoLabel")}
+              </button>
+              {photoError && <p className="text-sm text-red-600">{t("scanIsbnCameraError")}</p>}
+            </div>
 
             <form onSubmit={handleManualSubmit} className="flex flex-col gap-2">
               <label className="text-sm font-semibold text-navy">{t("scanIsbnManualLabel")}</label>

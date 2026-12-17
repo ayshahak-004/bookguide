@@ -3,6 +3,57 @@
 Dated entries for notable problems hit while building this project, their
 cause, the fix, and how the fix was checked.
 
+## 2026-12-17 (second bug report, from an iPhone)
+
+### Scan ISBN still didn't detect anything on iPhone Safari
+
+**Problem (reported by the user again, this time from an iPhone):** even
+after widening the scan box, the live camera scan still never detected a
+real EAN-13 barcode held clearly in frame on Safari/iOS.
+**Cause:** Safari doesn't implement the native `BarcodeDetector` API at
+all, so on iPhone `useBarCodeDetectorIfSupported` was always falling
+back to `html5-qrcode`'s pure-JS decoder running against a live
+`getUserMedia` video stream - which is known to be unreliable on iOS
+Safari specifically (autoplay/frame-capture quirks, and the decoder
+competing with the video element for CPU in real time). A continuous
+live scan was simply the wrong approach for this browser, not something
+further tuning the box/fps could fix.
+**Fix - rebuilt the scanner around several changes together:**
+- `formatsToSupport` narrowed to `EAN_13`, `EAN_8`, `UPC_A`, `UPC_E`
+  (some store stickers cover the ISBN barcode with a UPC one); QR
+  dropped entirely.
+- Live scan now requests `width: {ideal: 1280}`, `height: {ideal: 720}`
+  and `advanced: [{focusMode: "continuous"}]` on the rear camera, so the
+  decoder gets a sharper, higher-resolution frame instead of whatever
+  low-res default the browser picked.
+- Added a **"Take a photo"** button alongside the live view: a plain
+  `<input type="file" accept="image/*" capture="environment">` opens
+  the OS camera UI directly (bypassing `getUserMedia` entirely) and
+  decodes the single captured still with `Html5Qrcode.scanFile` - this
+  is the reliable path on iOS, since it hands Safari's own camera app a
+  one-shot high-res photo to decode rather than asking its JS decoder to
+  keep up with a live feed.
+- On any successful decode (live or photo), the user now gets a short
+  vibration (`navigator.vibrate`, Android/Chrome) and a white flash over
+  the preview (works everywhere, including iOS where vibrate is a no-op)
+  before the scanner closes.
+- Decoded codes are checked against our own catalog first; a miss now
+  calls Open Library (falling back to Google Books) with the code to
+  resolve a **title**, and searches by that title instead of a dead
+  ISBN - "not found" only shows if that lookup fails too. Added
+  `lib/isbnLookup.ts` and `isIsbnInCatalog()` in `lib/catalog.ts` for
+  this.
+**Tested with ISBN 9786144259276** (not in our catalog sample): since
+there's no physical camera/barcode available to test against in this
+environment, generated a real EAN-13 barcode image for that ISBN by
+hand (standard L/G/R-code + parity-table encoding, no library needed)
+and fed it through the "Take a photo" path. It decoded correctly,
+missed our catalog, called Open Library, got back "موت صغير Little
+Death" by محمد حسن علوان, and searched by that title - confirmed via
+screenshot. Repeated the same test with an ISBN already in the catalog
+(`9789933354107`) to confirm the direct, no-lookup path still works
+when the code *is* a match. `npm run build`/`npm run lint` pass.
+
 ## 2026-12-17 (bug report from production)
 
 ### Scan ISBN: camera opened but never actually scanned the barcode
