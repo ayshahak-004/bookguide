@@ -72,6 +72,10 @@ const dict = {
   scanIsbnManualSubmit: { ar: "بحث", en: "Search" },
   scanIsbnTakePhotoLabel: { ar: "التقط صورة", en: "Take a photo" },
   scanIsbnLookingUpLabel: { ar: "جارٍ البحث عن الكتاب...", en: "Looking up the book..." },
+  scanIsbnPhotoNotFoundLabel: {
+    ar: "تعذّرت قراءة الباركود في الصورة. جرّب صورة أوضح أو أدخل ISBN يدوياً.",
+    en: "Couldn't read a barcode in that photo. Try a clearer shot or enter the ISBN manually.",
+  },
   storesPageTitle: { ar: "المتاجر", en: "Stores" },
   cityLabel: { ar: "المدينة", en: "City" },
   booksInSampleLabel: { ar: "كتاب في العينة الحالية", en: "books in current sample" },

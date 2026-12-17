@@ -3,6 +3,50 @@
 Dated entries for notable problems hit while building this project, their
 cause, the fix, and how the fix was checked.
 
+## 2026-12-17 (third bug report: the previous fix made the camera worse)
+
+### Scan ISBN: camera access regressed, and "Take a photo" silently failed
+
+**Problem (reported after the previous iPhone fix deployed):** the live
+camera stopped opening at all (a regression - it had at least opened
+before), and tapping "Take a photo" produced no result.
+**Cause 1 - live camera:** the new `{ width: {ideal: 1280}, height:
+{ideal: 720} }` resolution request, retried on failure with a second
+`.start()` call on the *same* `Html5Qrcode` instance. Reproduced locally:
+the retry threw `Cannot transition to a new state, already under
+transition` from the library's internal state manager - calling
+`.start()` twice on one instance back-to-back isn't a flow this library
+handles reliably, regardless of what the actual constraints are.
+**Fix 1:** the fallback attempt now creates a **second, independent**
+`Html5Qrcode` instance (fresh state manager) instead of reusing the one
+that just failed.
+**Cause 2 - "Take a photo":** untested against an actual phone photo
+(the previous fix was only verified against a clean, synthetically
+generated barcode image). Real photos are far larger (12-48MP) and can
+be in any rotation relative to the barcode's own axis; the decoder
+likely either choked on the raw resolution or - more fundamentally -
+had no way to find a 1D barcode's scanlines when the photo was rotated
+relative to it (unlike a QR code, EAN/UPC barcodes have no
+orientation-independent finder pattern).
+**Fix 2:** captured photos are now resized to a capped dimension and
+tried in all four 90-degree rotations before giving up, and a failed
+decode now shows a distinct "couldn't read a barcode in that photo"
+message instead of reusing the camera-access error text.
+**Tested:** reran the same ISBN 9786144259276 test from the previous
+entry (still passes), plus a new case - rotated the same generated
+barcode image 90 degrees with Pillow to simulate a sideways phone
+photo, fed it through "Take a photo," and confirmed it still decoded
+correctly via the rotation retry. Also confirmed, via the browser's own
+dev-mode error overlay, that the previous "already under transition"
+crash no longer appears when the live camera fails over to the fallback
+attempt. `npm run build`/`npm run lint` pass.
+**Lesson for next time:** when a fix depends on real device behavior
+this environment can't reproduce (a physical camera, iOS Safari
+specifically), say so explicitly as an open risk instead of reporting
+it tested - the previous two iPhone-camera fixes were both shipped on
+the strength of a synthetic test that didn't exercise the actual
+failure mode.
+
 ## 2026-12-17 (second bug report, from an iPhone)
 
 ### Scan ISBN still didn't detect anything on iPhone Safari

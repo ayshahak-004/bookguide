@@ -10,6 +10,49 @@ import type { Html5QrcodeSupportedFormats as FormatsEnum } from "html5-qrcode";
 const READER_ELEMENT_ID = "isbn-scanner-reader";
 const PHOTO_READER_ELEMENT_ID = "isbn-scanner-photo-reader";
 
+// A phone photo can be huge (12-48MP) and in any rotation. The JS barcode
+// decoder html5-qrcode falls back to on browsers without a native
+// BarcodeDetector (every iOS Safari) does best on a moderately-sized image,
+// and - unlike a QR code - a 1D barcode has no finder pattern to tell the
+// decoder which way is "up", so a photo taken with the phone held upright
+// against a barcode printed sideways on the book needs to be tried in more
+// than one rotation. This renders the captured photo at a capped size in
+// all four 90-degree rotations so scanFile gets a real shot at each one.
+async function prepareScanCandidates(file: File, maxDim = 1600): Promise<File[]> {
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) return [file];
+
+  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const baseWidth = Math.round(bitmap.width * scale);
+  const baseHeight = Math.round(bitmap.height * scale);
+
+  const toFile = (canvas: HTMLCanvasElement) =>
+    new Promise<File | null>((resolve) => {
+      canvas.toBlob(
+        (blob) => resolve(blob ? new File([blob], file.name, { type: "image/jpeg" }) : null),
+        "image/jpeg",
+        0.92
+      );
+    });
+
+  const rotated = async (degrees: number) => {
+    const swap = degrees === 90 || degrees === 270;
+    const canvas = document.createElement("canvas");
+    canvas.width = swap ? baseHeight : baseWidth;
+    canvas.height = swap ? baseWidth : baseHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((degrees * Math.PI) / 180);
+    ctx.drawImage(bitmap, -baseWidth / 2, -baseHeight / 2, baseWidth, baseHeight);
+    return toFile(canvas);
+  };
+
+  const candidates = await Promise.all([0, 90, 180, 270].map(rotated));
+  const usable = candidates.filter((f): f is File => f !== null);
+  return usable.length > 0 ? usable : [file];
+}
+
 function barcodeFormats(formats: typeof FormatsEnum) {
   // ISBN barcodes on books are EAN-13 (occasionally EAN-8 for small
   // editions); UPC_A/UPC_E are included too since some store-branded
@@ -85,42 +128,56 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
 
     import("html5-qrcode").then(({ Html5Qrcode, Html5QrcodeSupportedFormats }) => {
       if (cancelled) return;
-      const scanner = new Html5Qrcode(READER_ELEMENT_ID, {
-        formatsToSupport: barcodeFormats(Html5QrcodeSupportedFormats),
-        // Lets Chrome/Edge use their native BarcodeDetector when available,
-        // which reads 1D barcodes far more reliably than the JS fallback -
-        // html5-qrcode falls back to its own decoder automatically on
-        // browsers (like Safari) that don't support it.
-        useBarCodeDetectorIfSupported: true,
-        verbose: false,
-      });
-      scannerRef.current = scanner;
 
-      scanner
+      const makeScanner = () =>
+        new Html5Qrcode(READER_ELEMENT_ID, {
+          formatsToSupport: barcodeFormats(Html5QrcodeSupportedFormats),
+          // Lets Chrome/Edge use their native BarcodeDetector when available,
+          // which reads 1D barcodes far more reliably than the JS fallback -
+          // html5-qrcode falls back to its own decoder automatically on
+          // browsers (like Safari) that don't support it.
+          useBarCodeDetectorIfSupported: true,
+          verbose: false,
+        });
+
+      // EAN-13/EAN-8/UPC are wide and short, not square like a QR code - a
+      // square scan box crops the sides off the barcode at normal holding
+      // distance, so frames almost never decode. A wide box matching the
+      // visible frame and the barcode's own proportions fixes that.
+      const scanConfig = { fps: 10, qrbox: { width: 300, height: 150 } };
+      const onDecode = (decodedText: string) => void resolveAndEmit(decodedText);
+      const onFrame = () => {
+        // per-frame "nothing decoded yet" callback - expected on most frames
+      };
+
+      const primary = makeScanner();
+      scannerRef.current = primary;
+
+      primary
         .start(
-          {
-            facingMode: "environment",
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-            // focusMode isn't in TS's MediaTrackConstraintSet typings yet,
-            // but real browsers support it - keeps the barcode sharp instead
-            // of hunting focus once on a close-up object.
-            advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet],
-          },
-          // EAN-13/EAN-8/UPC are wide and short, not square like a QR code -
-          // a square scan box crops the sides off the barcode at normal
-          // holding distance, so frames almost never decode. A wide box
-          // matching the visible frame and the barcode's own proportions
-          // fixes that.
-          { fps: 10, qrbox: { width: 300, height: 150 } },
-          (decodedText) => {
-            void resolveAndEmit(decodedText);
-          },
-          () => {
-            // per-frame "nothing decoded yet" callback - expected on most frames
-          }
+          { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+          scanConfig,
+          onDecode,
+          onFrame
         )
-        .catch(() => setCameraError(true));
+        .catch(() => {
+          if (cancelled) return;
+          // Some browsers (notably older iOS Safari builds) reject
+          // getUserMedia outright over a resolution constraint it can't
+          // exactly satisfy, even though "ideal" is meant to be a
+          // preference, not a requirement. Retry with just the camera
+          // facing - that's accepted far more universally - before
+          // actually giving up on the camera. This MUST be a fresh
+          // Html5Qrcode instance: retrying start() on the same instance
+          // that just failed can throw "Cannot transition to a new state,
+          // already under transition" because its internal state manager
+          // isn't reliably reset in time for a second call.
+          const fallback = makeScanner();
+          scannerRef.current = fallback;
+          fallback
+            .start({ facingMode: "environment" }, scanConfig, onDecode, onFrame)
+            .catch(() => setCameraError(true));
+        });
     });
 
     return () => {
@@ -162,8 +219,23 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
         useBarCodeDetectorIfSupported: true,
         verbose: false,
       });
-      const decodedText = await photoScanner.scanFile(file, false);
+
+      const candidates = await prepareScanCandidates(file);
+      let decodedText: string | null = null;
+      for (const candidate of candidates) {
+        try {
+          decodedText = await photoScanner.scanFile(candidate, false);
+          break;
+        } catch {
+          // this rotation didn't decode - try the next one
+        }
+      }
       photoScanner.clear();
+
+      if (!decodedText) {
+        setPhotoError(true);
+        return;
+      }
       await resolveAndEmit(decodedText);
     } catch {
       setPhotoError(true);
@@ -248,7 +320,7 @@ export function ScanIsbnButton({ onScan }: { onScan: (isbn: string) => void }) {
               >
                 {isDecodingPhoto ? t("scanIsbnLookingUpLabel") : t("scanIsbnTakePhotoLabel")}
               </button>
-              {photoError && <p className="text-sm text-red-600">{t("scanIsbnCameraError")}</p>}
+              {photoError && <p className="text-sm text-red-600">{t("scanIsbnPhotoNotFoundLabel")}</p>}
             </div>
 
             <form onSubmit={handleManualSubmit} className="flex flex-col gap-2">
