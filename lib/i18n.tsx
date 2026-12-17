@@ -52,6 +52,8 @@ const dict = {
   popularInOmanSection: { ar: "الأكثر رواجاً في عُمان", en: "Popular in Oman" },
   tabArabicBooks: { ar: "عربي", en: "Arabic" },
   tabEnglishBooks: { ar: "إنجليزي", en: "English" },
+  myListTitle: { ar: "قائمتي", en: "My List" },
+  myListEmpty: { ar: "قائمتك فارغة حالياً", en: "Your list is empty right now" },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

@@ -131,6 +131,27 @@ price in "Price dropped", the Arabic/English tab switch swaps the
 "Popular in Oman" row correctly, and a search for "1984" still returns
 results (15) exactly as before.
 
+### My List (wishlist)
+
+`lib/wishlist.ts` stores saved book keys in `localStorage` (every read/write
+wrapped in try/catch, matching the existing `lib/regions.ts` pattern), and
+dispatches a `wishlist-changed` window event on write so every mounted
+`useWishlist()` consumer - the heart button, the header's My List badge
+count, and the `/my-list` page itself - re-reads and stays in sync without
+a shared React context. `components/WishlistButton.tsx` (added to
+`BookCard`, `stopPropagation`/`preventDefault`'d so it doesn't trigger the
+card's title link) toggles membership; `components/MyListLink.tsx` (added
+to both `TopBar` and `HomeHeader`) links to the new `/my-list` page and
+shows a live count badge. That page reuses `BookCard` with a new optional
+`extraTags` prop to surface "Price dropped"/"Back in stock" pills per
+saved book, computed the same way as the home page sections.
+**Verified:** `npm run build`/`npm run lint` pass. In a real browser:
+searched "atomic habits", clicked its heart - it turned coral and the
+header's My List badge immediately showed "1" - then opened My List and
+confirmed the book appears there with its full store comparison intact
+and persisted (no reload needed, since `localStorage` already held it).
+Search itself still returns results as before.
+
 ## 2026-11-11
 
 ### Node.js was not installed

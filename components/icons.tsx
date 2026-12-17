@@ -49,6 +49,24 @@ export function BookSearchIllustration({ className }: { className?: string }) {
   );
 }
 
+export function HeartIcon({ className, filled }: { className?: string; filled?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      fill={filled ? "currentColor" : "none"}
+    >
+      <path
+        d="M12 21s-7.5-4.6-10-9.2C.5 8.7 2 5 5.5 5c2 0 3.3 1.1 4 2.2.3.5.5 1 .5 1s.2-.5.5-1c.7-1.1 2-2.2 4-2.2 3.5 0 5 3.7 3.5 6.8C19.5 16.4 12 21 12 21Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function StoreTile({
   label,
   color,
