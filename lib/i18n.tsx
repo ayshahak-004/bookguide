@@ -54,6 +54,15 @@ const dict = {
   tabEnglishBooks: { ar: "إنجليزي", en: "English" },
   myListTitle: { ar: "قائمتي", en: "My List" },
   myListEmpty: { ar: "قائمتك فارغة حالياً", en: "Your list is empty right now" },
+  bestWayToBuyTitle: { ar: "أفضل طريقة للشراء", en: "Best way to buy your list" },
+  planSingleStoreLabel: { ar: "الشراء من متجر واحد", en: "Buy from one store" },
+  planSplitLabel: { ar: "الشراء من عدة متاجر", en: "Split across stores" },
+  grandTotalLabel: { ar: "الإجمالي الكلي", en: "Grand total" },
+  savingsLabel: { ar: "التوفير مقارنة بأغلى خيار", en: "Savings vs. the most expensive plan" },
+  unavailableNote: {
+    ar: "غير متوفرة حالياً في أي متجر:",
+    en: "Not currently available anywhere:",
+  },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

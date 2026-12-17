@@ -10,6 +10,8 @@ import { REGIONS, loadSavedRegion, saveRegion } from "@/lib/regions";
 import { RegionSelect } from "@/components/RegionSelect";
 import { BookCard } from "@/components/BookCard";
 import { TopBar } from "@/components/TopBar";
+import { BestBuyPlan } from "@/components/BestBuyPlan";
+import { computeBuyPlans } from "@/lib/bestPlan";
 import type { Book } from "@/lib/group";
 
 export default function MyListPage() {
@@ -33,6 +35,8 @@ export default function MyListPage() {
     [keys]
   );
 
+  const buyPlan = useMemo(() => computeBuyPlans(books, delivery, region), [books, region]);
+
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6">
       <TopBar />
@@ -50,6 +54,8 @@ export default function MyListPage() {
           <div className="flex flex-col gap-4 rounded-2xl bg-white/60 p-4">
             <RegionSelect value={region} onChange={handleRegionChange} />
           </div>
+
+          <BestBuyPlan result={buyPlan} />
 
           <div className="flex flex-col gap-5">
             {books.map((book) => {

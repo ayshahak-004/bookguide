@@ -152,6 +152,28 @@ confirmed the book appears there with its full store comparison intact
 and persisted (no reload needed, since `localStorage` already held it).
 Search itself still returns results as before.
 
+### Best way to buy my list
+
+New `lib/bestPlan.ts` computes the cheapest way to buy every in-stock book
+on a list, reusing `quoteDelivery` from `lib/delivery.ts` unmodified (one
+delivery-fee quote per store, on that store's combined subtotal, so a
+free-shipping threshold is evaluated against what's actually being bought
+there - not per book). Two candidate plans are compared: every feasible
+single store (one that has all the listed books in stock) and a "split"
+plan (cheapest in-stock listing per book, grouped by store, one delivery
+fee per store actually used); the cheaper of the two is shown. A parallel
+"worst" calculation (priciest feasible single store vs. a worst-case split
+picking the priciest in-stock listing per book) gives a savings figure.
+Books with no in-stock listing anywhere are set aside and listed as
+unavailable rather than silently dropped. `components/BestBuyPlan.tsx`
+renders the chosen plan on `/my-list`, labelled "buy from one store" or
+"split across stores".
+**Verified:** `npm run build`/`npm run lint` pass. Seeded three books
+known to all be in stock at Unibook into the wishlist (via `localStorage`,
+in a real browser) - the plan correctly chose the single-store option,
+and the grand total (OMR 18.500) matched `8.000 + 4.800 + 4.700 + 1.000`
+delivery by hand. Search still returns results afterward.
+
 ## 2026-11-11
 
 ### Node.js was not installed
