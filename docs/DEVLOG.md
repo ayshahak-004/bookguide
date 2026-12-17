@@ -3,6 +3,35 @@
 Dated entries for notable problems hit while building this project, their
 cause, the fix, and how the fix was checked.
 
+## 2026-12-17 (removed the Scan ISBN feature)
+
+### Removed the barcode scanner entirely after three straight fixes didn't hold
+
+**Why:** the Scan ISBN feature (camera + "take a photo" + html5-qrcode)
+went through three bug-fix rounds in a row - a square scan box, then an
+iOS-specific rebuild with a photo-capture fallback and title lookup,
+then a fix for regressions the previous fix itself introduced - and the
+user was still hitting camera/detection problems live. Each fix could
+only be verified in this environment against a synthetically generated
+barcode image, never a real phone camera or a real iOS Safari build,
+which is exactly where every one of these failures actually surfaced.
+Given that gap, continuing to patch it blind wasn't a good use of
+effort for a university mini-project prototype - ISBN search by typing
+the number was already fully working and didn't depend on any of this.
+**Removed:** `components/ScanIsbnButton.tsx`, `lib/isbnLookup.ts`, the
+`isIsbnInCatalog()` helper in `lib/catalog.ts`, the `BarcodeIcon` in
+`components/icons.tsx`, every `scanIsbn*` string in `lib/i18n.tsx`, the
+button's place in `app/page.tsx`'s search row (now just the plain full-
+width search bar), and the `html5-qrcode` dependency
+(`npm uninstall html5-qrcode`).
+**Kept:** ISBN lookup itself - typing an ISBN into the normal search
+box already matched it via the existing Fuse search over each listing's
+`isbn` field, with no dependency on the scanner code at all.
+**Verified:** `npm run build`/`npm run lint` pass; confirmed in the
+browser that the search bar now renders full-width with no scan button,
+and that typing ISBN `9789933354107` directly into it still finds the
+matching book, exactly as before.
+
 ## 2026-12-17 (third bug report: the previous fix made the camera worse)
 
 ### Scan ISBN: camera access regressed, and "Take a photo" silently failed

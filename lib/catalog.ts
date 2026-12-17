@@ -21,12 +21,6 @@ export function getBookByKey(key: string): Book | undefined {
   return booksByKey.get(key);
 }
 
-const allIsbns = new Set(allListings.filter((l) => l.isbn).map((l) => l.isbn));
-
-export function isIsbnInCatalog(isbn: string): boolean {
-  return allIsbns.has(isbn);
-}
-
 export function bookHref(book: Pick<Book, "key">): string {
   return `/book/${encodeURIComponent(book.key)}`;
 }
