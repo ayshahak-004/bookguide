@@ -3,13 +3,13 @@
     "fee_type": "flat",
     "flat_fee_omr": 2.0,
     "free_over_omr": null,
-    "estimated_days": "TODO"
+    "estimated_days": "5"
   },
   "unibook": {
     "fee_type": "flat",
     "flat_fee_omr": 1.0,
     "free_over_omr": null,
-    "estimated_days": "TODO"
+    "estimated_days": null
   },
   "phenuq": {
     "fee_type": "flat",
@@ -33,6 +33,6 @@
       "الوسطى": 2.5
     },
     "free_over_omr": null,
-    "estimated_days": "TODO"
+    "estimated_days": "1-2"
   }
 }

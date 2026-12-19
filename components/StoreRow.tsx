@@ -62,10 +62,11 @@ export function StoreRow({ row, badges }: { row: Row; badges: Badges }) {
           <div className="font-bold text-navy">
             {t("totalLabel")}: {row.total_omr !== null ? formatOmr(row.total_omr, lang) : "—"}
           </div>
-          <div className="text-xs text-ink-muted">
-            {t("estimatedDaysLabel")}:{" "}
-            {row.days_estimate === "TODO" ? t("estimatedDaysUnknown") : row.days_estimate}
-          </div>
+          {row.days_estimate !== null && (
+            <div className="text-xs text-ink-muted">
+              {t("estimatedDaysLabel")}: {row.days_estimate}
+            </div>
+          )}
         </div>
 
         <a

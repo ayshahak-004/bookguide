@@ -6,11 +6,12 @@ export interface Row {
   fee_omr: number | null;
   total_omr: number | null;
   free_shipping: boolean;
-  days_estimate: string;
-  days_sort_key: number; // Infinity when the estimate can't be parsed (sorts last)
+  days_estimate: string | null;
+  days_sort_key: number; // Infinity when unknown or unparseable (sorts last)
 }
 
-function parseLeadingDays(estimate: string): number {
+function parseLeadingDays(estimate: string | null): number {
+  if (!estimate) return Infinity;
   const match = estimate.match(/\d+/);
   return match ? parseInt(match[0], 10) : Infinity;
 }
@@ -18,7 +19,7 @@ function parseLeadingDays(estimate: string): number {
 export function buildRows(listings: Listing[], delivery: DeliveryData, region: string): Row[] {
   return listings.map((listing) => {
     const quote = quoteDelivery(delivery[listing.store], region, listing.price_omr);
-    const estimate = delivery[listing.store]?.estimated_days ?? "TODO";
+    const estimate = delivery[listing.store]?.estimated_days ?? null;
     return {
       listing,
       fee_omr: quote.fee_omr,

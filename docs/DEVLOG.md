@@ -919,3 +919,88 @@ lives in `C:\BooksStores` (capitalized).
 bookguide`.
 **Verified:** Linked successfully to `aysh6/bookguide`; `vercel deploy`
 then built and published without error.
+
+## 2026-12-19 (removed "TODO" delivery times + made "not found" link out to each store's own search)
+
+### "TODO" delivery times
+
+**Problem:** `data/delivery.json` had `"estimated_days": "TODO"` for
+Thawaqa, Unibook and Rawazin (Phenuq already had a real `"1-2"`). The UI
+never showed the literal word "TODO" - both display spots already
+special-cased it into a translated "TBD"/"غير محدد" string - but the user
+wanted the pages re-checked for a *real* published estimate first, and
+anything still unknown hidden rather than shown as a placeholder at all.
+**Fix:** Re-fetched each store's own shipping/FAQ page by hand (curl +
+a small Node text-extraction script, writing to a `.scratch/` folder
+since Windows Git Bash doesn't translate `/tmp/...` paths used inside
+inline Node code):
+- Thawaqa's `/pages/delivery-returns` states delivery is 2 OMR to every
+  governorate and to contact them if the order hasn't arrived "within 5
+  days" - set `estimated_days` to `"5"`.
+- Rawazin's `/faqs` spells out its real courier options: its own Seeb-only
+  courier (same/next day, not modeled here), Dalili within Muscat
+  (24-48h), Dalili outside Muscat (within 48h), and Aramex abroad (3-5
+  days). The app only models Rawazin's domestic by-region fee, so the
+  relevant figure is the Dalili 24-48h range - set `estimated_days` to
+  `"1-2"`.
+- Unibook's `/shipping-and-payment` lists per-city *fee* tiers only, with
+  no delivery-time statement anywhere on the page and no FAQ/terms page
+  at all - genuinely nothing published. Left unknown.
+
+Redesigned how "unknown" is represented instead of leaving the `"TODO"`
+magic string in place: `StoreDelivery.estimated_days` (`lib/types.ts`) is
+now `string | null`, `null` meaning "not published." `lib/rows.ts`'s
+`parseLeadingDays()` returns `Infinity` immediately for `null` (previously
+it already returned `Infinity` for `"TODO"` since that string has no
+digits - so `computeBadges()`'s "fastest delivery" badge, which already
+only compares in-stock rows with `days_sort_key !== Infinity`, needed no
+logic change at all). `StoreRow.tsx` and `app/stores/page.tsx` now hide
+the whole delivery-time line when the value is `null`, instead of
+substituting translated placeholder text - removed the now-unused
+`estimatedDaysUnknown` i18n key.
+Grepped the repo afterward for any other stray `"TODO"` - the only other
+hits are two unused `"TODO"` union members on `fees_by_region`/
+`free_over_omr` in `lib/types.ts`, which no store's data actually uses and
+which the existing fee-display logic already guards with `typeof === "number"`
+checks (unrelated to delivery *time*, left alone).
+**Verified:** `npm run dev`, searched for books carried by each store -
+Thawaqa's row now reads "Delivery time: 5", Rawazin's "Delivery time:
+1-2", Unibook's row has no delivery-time line at all (not even a dash).
+Also checked `/stores`, same result there. Re-tested the "Fastest
+delivery" badge on a few multi-store books to confirm it keeps landing on
+the in-stock row with the lowest real day count, never on a row with an
+unknown time.
+
+### "Not found" now links out to each store's own search
+
+**Problem:** A zero-result search only said "Sorry, book not found" and
+offered to clear the search - a dead end, even though the book is very
+likely carried by one of the four stores outside our ~80-item-per-store
+sample.
+**Fix:** `components/NotFoundState.tsx` now takes the current `query` and,
+below the existing message, adds "Our sample may not include every book.
+Search for it directly in each store:" followed by four logo buttons
+(Thawaqa, Unibook, Phenuq, Rawazin) that each open that store's own live
+search-results page for the same query in a new tab. New
+`storeSearchUrl()` helper in `lib/stores.ts` builds each URL from a
+per-store base + `encodeURIComponent(query)`.
+Found each store's real search URL by submitting an actual search on
+their live site and reading back the resulting address, rather than
+assuming one shared pattern:
+- Thawaqa (Shopify): `/search?q=`
+- Unibook, Phenuq (Zid): `/products?q=`
+- Rawazin (Zid): `/products?search=` - its storefront theme reads a
+  different query parameter than Unibook's and Phenuq's, even though all
+  three run on the same platform; confirmed because navigating directly
+  to `/products?q=` on Rawazin loads the generic all-products page with
+  an empty search box, while submitting the real search box redirects to
+  `?search=` and genuinely filters results.
+**Verified:** Searched for an Arabic title not in the catalog ("مئة عام من
+العزلة") and an English one ("Zzyzx Nonexistent Test Title"). Clicked
+every store button for both queries: each opened a new tab on that
+store's real, correctly-filtered search-results page (confirmed by page
+title and, for the Arabic query, the matching book cover actually
+appearing in Rawazin's and Thawaqa's results). Checked the new section in
+Arabic/RTL and English/LTR, and in light and dark mode - logos render on
+a white tile in both, hint text and button labels translate, and button
+order mirrors correctly under RTL.

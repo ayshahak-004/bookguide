@@ -20,7 +20,9 @@ export interface StoreDelivery {
   flat_fee_omr?: number;
   fees_by_region?: Record<string, number | "TODO">;
   free_over_omr: number | null | "TODO";
-  estimated_days: string;
+  // null = the store doesn't publish a delivery-time estimate - never shown
+  // as a placeholder, the whole line is hidden instead (see StoreRow / stores page).
+  estimated_days: string | null;
 }
 
 export type DeliveryData = Record<StoreId, StoreDelivery>;

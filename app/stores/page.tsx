@@ -80,10 +80,11 @@ export default function StoresPage() {
                         {t("freeOverDescription")} {formatOmr(info.free_over_omr, lang)}
                       </p>
                     )}
-                    <p>
-                      {t("estimatedDaysLabel")}:{" "}
-                      {info.estimated_days === "TODO" ? t("estimatedDaysUnknown") : info.estimated_days}
-                    </p>
+                    {info.estimated_days !== null && (
+                      <p>
+                        {t("estimatedDaysLabel")}: {info.estimated_days}
+                      </p>
+                    )}
                   </div>
                 )}
 

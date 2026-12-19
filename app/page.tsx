@@ -84,7 +84,7 @@ export default function Home() {
 
       <main className="flex flex-col gap-5">
         {hasQuery && results.length === 0 && (
-          <NotFoundState onClear={() => setQuery("")} />
+          <NotFoundState query={query} onClear={() => setQuery("")} />
         )}
         {results.length > 0 && (
           <p className="text-sm font-medium text-navy/60">

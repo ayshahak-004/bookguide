@@ -38,7 +38,6 @@ const dict = {
   totalLabel: { ar: "الإجمالي", en: "Total" },
   estimatedDaysLabel: { ar: "مدة التوصيل", en: "Delivery time" },
   freeShipping: { ar: "توصيل مجاني", en: "Free shipping" },
-  estimatedDaysUnknown: { ar: "غير محدد", en: "TBD" },
   emptyState: { ar: "لم يتم العثور عليه في أي متجر", en: "Not found in any store" },
   searchHint: { ar: "ابدأ بكتابة اسم الكتاب أو المؤلف", en: "Start typing a book title or author" },
   languageToggle: { ar: "English", en: "العربية" },
@@ -135,6 +134,10 @@ const dict = {
   featureSearchTitle: { ar: "ابحث وقارن الأسعار", en: "Search & compare prices" },
   featureStoresTitle: { ar: "مكتباتنا", en: "Our bookstores" },
   sectionNotFoundTitle: { ar: "لا توجد نتائج", en: "No results" },
+  notFoundExternalHint: {
+    ar: "قد لا تتضمن عينتنا كل كتاب. ابحث عنه مباشرة في كل متجر:",
+    en: "Our sample may not include every book. Search for it directly in each store:",
+  },
 } as const;
 
 export type TranslationKey = keyof typeof dict;

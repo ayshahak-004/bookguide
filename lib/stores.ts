@@ -62,3 +62,21 @@ export const STORE_LOGOS: Record<StoreId, string> = {
   // out against the page background, same as if it were transparent.
   rawazin: "/logos/rawazin.jpeg",
 };
+
+// Each store's own search-results URL, verified by hand against the live
+// site (not guessed from the platform alone): Thawaqa is Shopify, whose
+// built-in search always lives at /search?q=. Unibook, Phenuq and Rawazin
+// all run Zid, but Rawazin's storefront theme reads a different query
+// param (?search=) than Unibook's and Phenuq's (?q=) - confirmed by
+// submitting a real search on each site and reading back the resulting URL,
+// not assumed from the shared platform.
+const STORE_SEARCH_URL_BASE: Record<StoreId, string> = {
+  thawaqa: "https://thawaqa.com/search?q=",
+  unibook: "https://unibookom.com/products?q=",
+  phenuq: "https://phenuqstore.com/products?q=",
+  rawazin: "https://rawazin.om/products?search=",
+};
+
+export function storeSearchUrl(store: StoreId, query: string): string {
+  return STORE_SEARCH_URL_BASE[store] + encodeURIComponent(query);
+}
